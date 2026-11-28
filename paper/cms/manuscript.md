@@ -50,8 +50,8 @@ the discretization, not arithmetic precision, set this benchmark's accuracy.
 # 1. Introduction
 
 The free growth of a dendrite into an undercooled pure melt is the standard quantitative test of
-solidification models. The Ivantsov solution fixes the product of tip radius $\rho$ and velocity $V$ through
-the Péclet number $P=\rho V/2D$ at a given undercooling, and the remaining relation is set by capillarity and
+solidification models. For an isothermal paraboloid of revolution, the Ivantsov solution fixes the product of
+tip radius $\rho$ and velocity $V$ through the Péclet number $P=\rho V/2D$ at a given undercooling, and the remaining relation is set by capillarity and
 its anisotropy: in solvability theory the selection constant $\sigma^*=2Dd_0/(\rho^2V)$ is a function of the
 anisotropy strength [@Kessler1988AdvPhys; @BarbieriLanger1989PRA; @BenAmarBrener1993PRL].
 Because $\sigma^*$ depends on a small anisotropy through a singular perturbation, it is sensitive to
@@ -271,8 +271,9 @@ does not re-measure them from the fields, which are not stored.
 
 ## 2.5. Effective anisotropy
 
-KR96 define $\varepsilon_4$ as the value in $\gamma(\hat{\mathbf n})$ whose equilibrium (Wulff) shape matches
-the equilibrium shape of their phase-field model on their grid. We measure the same quantity for our
+KR96 define the grid-corrected anisotropy as the value of $\varepsilon_4$ in $\gamma(\hat{\mathbf n})$ whose
+equilibrium (Wulff) shape matches the equilibrium shape of their phase-field model on their grid, and we read the
+$\varepsilon_4$ of their Table I as this value (Section 4.3). We measure the same quantity for our
 discretization. A spherical crystal of radius $R$ relaxes at uniform imposed temperature, which a feedback
 loop adjusts only to hold its volume fixed, until the shape is stationary (Appendix B gives the protocol). The support distances $h_{100}$
 and $h_{110}$ along $\langle100\rangle$ and $\langle110\rangle$ are obtained from local surface fits to the
@@ -366,8 +367,8 @@ apex radius: along $\langle100\rangle$ at $\varepsilon_\mathrm{KR}=0.0171$ the d
 extending further along $\langle100\rangle$ than along $\langle110\rangle$ (Fig. 1), as KR96 describe for their
 tips. After an overshoot, $\sigma^*$ stays within 3% of its terminal value from about five diffusion times
 $D/V^2$ onward and $P$ from about four (Fig. 2); the late-time fluctuations are largest at
-$\varepsilon_\mathrm{KR}=0.0123$, where $\sigma^*$ wanders by up to 2% until the end. Each run lasts about 15
-diffusion times, and its stationarity windows cover the last 2.2–2.4.
+$\varepsilon_\mathrm{KR}=0.0123$, where $\sigma^*$ wanders by up to 2% until the end. Each calibrated run lasts
+about 15 diffusion times, and its stationarity windows cover the last 2.2–2.4.
 
 ![**Fig. 1.** Tip shape at the end of two calibrated runs ($\lambda=2.8$). (a) Depth below the tip,
 $(z_\mathrm{tip}-z)/\rho$, over the quarter cross-section next to the dendrite axis for
@@ -419,11 +420,12 @@ $\sigma^*$; on an NVIDIA RTX 5090 and the L40S it agrees to $8\times10^{-7}$ rel
 At raw $\varepsilon_4=0.0171$ and $\lambda=2.8$ each control changes one parameter from the base arm
 (Table 3). Enlarging the box by 11% in every direction changes nothing measurable (less than 0.0001%), halving
 the time step changes $\sigma^*$ by 0.025%, a 10% narrower interface ($\lambda=2.52$) raises it by 1.7%, and
-refining the grid to $\Delta x/W_0=0.6$ lowers it by 3.2%. All four controls are inside the 10% convergence
-rule used throughout. The grid control keeps the input anisotropy fixed, and the finer grid raises the
+refining the grid to $\Delta x/W_0=0.6$ lowers it by 3.2%. All four pairwise changes are below
+10%. The grid control keeps the input anisotropy fixed, and the finer grid raises the
 effective anisotropy by 1.2% (Section 3.3); correcting for that with KR96's solvability slope gives a grid
 effect of about −5.4% at matched effective anisotropy, the same as the −5.3% measured directly between the two
-calibrated runs at $\varepsilon_4=0.0265$. The same four controls at $\lambda=4$ were also inside the rule (largest change 3.5%), yet
+calibrated runs at $\varepsilon_\mathrm{KR}=0.0265$. The same four controls at $\lambda=4$ also changed $\sigma^*$ by less
+than 10% (largest change 3.5%), yet
 the $\lambda=4$ base arm sits 16% below KR96's phase-field $\sigma^*$ and 9% below the solvability value.
 Small pairwise changes therefore do not show that a run has reached its converged limit, which is why the
 interface width was varied over a wider range.
@@ -453,14 +455,14 @@ not the continuum sharp-interface limit. Section 4.2 discusses why the dependenc
 ![**Fig. 3.** Interface-width ladder at raw $\varepsilon_4=0.0171$, $\Delta x/W_0=0.8$: (a) $\sigma^*$, (b) $P$ and (c) $Vd_0/D$
 against $\lambda$, with least-squares fits linear in $\lambda$ (solid) and in $\lambda^2$ (dashed), drawn lighter
 where they extrapolate to $\lambda=0$. The diamond is the calibrated run at $\lambda=2.8$
-($\varepsilon_\mathrm{KR}=0.0171$). Horizontal lines: KR96 phase-field (dash-dot)
+($\varepsilon_\mathrm{KR}=0.0171$) as recorded, with aliased sampling (Section 3.4). Horizontal lines: KR96 phase-field (dash-dot)
 and solvability (dotted) values at $\varepsilon_4=0.0171$. The $\lambda=5.0$ and 4.4 runs used an Intel Arc
 140V, $\lambda=3.6$ an RTX 5090 and the others an L40S.](figures/fig3_width_ladder.png){#fig:ladder}
 
 ## 3.3. Effective anisotropy
 
-KR96 define $\varepsilon_4$ as the anisotropy that, in the surface energy $\gamma(\mathbf{n})$, reproduces
-the equilibrium shape of their phase-field model on their grid, that is, the grid-corrected strength. An
+KR96's grid-corrected anisotropy is the value that, in the surface energy $\gamma(\mathbf{n})$, reproduces
+the equilibrium shape of their phase-field model on their grid (Section 2.5). An
 input (raw) $\varepsilon_4$ is not that quantity, because the lattice adds anisotropy of its own
 [@Mullis2006CMS]. Figure 4 and
 Table 4 give the effective anisotropy $\varepsilon_\mathrm{eff}$ that our discretization produces, measured
@@ -504,7 +506,7 @@ The definition matters as much as the largest numerical control. At $\varepsilon
 replacing the raw input (effective 0.016602) by the calibrated one (effective 0.017103, +3.0%) raises the
 measured $\sigma^*$ by 6.4%, lowers $P$ by 1.8% and raises $Vd_0/D$ by 2.6%; after the sampling correction of
 Section 3.4 the rise in $\sigma^*$ is about 5.4%. Before that run the protocol recorded a prediction from KR96's
-solvability slopes around 0.0171, $d\ln\sigma^*/d\ln\varepsilon_4=1.881$ and $d\ln P/d\ln\varepsilon_4=-0.499$,
+solvability slopes around 0.0171, $\mathrm{d}\,\ln\sigma^*/\mathrm{d}\,\ln\varepsilon_4=1.881$ and $\mathrm{d}\,\ln P/\mathrm{d}\,\ln\varepsilon_4=-0.499$,
 and the measured $\sigma^*$ exceeds the predicted value by 0.67% (and lies 0.3% below it after the sampling
 correction). The definition effect
 is therefore the expected response to a 3% change in anisotropy strength. The predictions recorded before the
@@ -520,22 +522,23 @@ ahead of and beside the tip, and the tip has travelled at least 15 diffusion len
 **Table 5.** Calibrated runs ($\lambda=2.8$) against KR96 Table I ($\Delta=0.45$). $\Delta x$ in units of $W_0$;
 $\rho$ in grid cells. For each run the first row compares with KR96's phase-field values (PF) and the second with
 its solvability values (solv.); $e$ is the relative difference from the reference and $B$ the budget of Eq. (7).
-Bold budgets: accepted against that reference (both $\le10\%$). The last run (est.) is the
-$\varepsilon_\mathrm{KR}=0.0171$ run corrected for its aliased sampling, with the drift of its raw-anisotropy twin
-(Section 3.4); it is an estimate, not a measurement.
+Bold budgets: accepted against that reference (both $\le10\%$). The $\varepsilon_\mathrm{KR}=0.0171$ run as
+recorded (aliased) passes the phase-field budget only because aliased sampling under-measures its drift
+(Section 3.4); the estimate below it (est.) corrects the radius for the sampled sub-cell phase and uses the drift of
+the raw-anisotropy twin run, and supersedes that classification. It is an estimate, not a measurement.
 
 | $\varepsilon_\mathrm{KR}$ | $\Delta x$ | $\rho$ (cells) | $P$ | $\sigma^*$ | KR96 | $P_\mathrm{ref}$ | $\sigma^*_\mathrm{ref}$ | $e_P$ | $e_\sigma$ | $B_P$ | $B_\sigma$ |
 |:--------|-----:|-----:|------:|-------:|:-----|------:|------:|------:|------:|------:|------:|
 | 0.0123 | 0.8 | 30.8 | 0.3581 | 0.03579 | PF | 0.36 | 0.036 | −0.5% | −0.6% | **3.7%** | **7.2%** |
 | | | | | | solv. | 0.367 | 0.0329 | −2.4% | +8.8% | 5.7% | 15.9% |
-| 0.0171 | 0.8 | 20.5 | 0.3173 | 0.06063 | PF | 0.312 | 0.063 | +1.7% | −3.8% | **4.2%** | **9.0%** |
+| 0.0171 (aliased) | 0.8 | 20.5 | 0.3173 | 0.06063 | PF | 0.312 | 0.063 | +1.7% | −3.8% | 4.2% | 9.0% |
 | | | | | | solv. | 0.324 | 0.0578 | −2.1% | +4.9% | 4.6% | 10.2% |
+| 0.0171 (est.) | 0.8 | 20.6 | 0.3188 | 0.06005 | PF | 0.312 | 0.063 | +2.2% | −4.7% | 6.0% | 12.7% |
+| | | | | | solv. | 0.324 | 0.0578 | −1.6% | +3.9% | 5.4% | 11.8% |
 | 0.0265 | 0.8 | 11.2 | 0.2496 | 0.14127 | PF | 0.236 | 0.16 | +5.8% | −11.7% | 12.6% | 27.1% |
 | | | | | | solv. | 0.247 | 0.142 | +1.0% | −0.5% | 7.6% | 14.4% |
 | 0.0265 | 0.6 | 15.4 | 0.2555 | 0.13374 | PF | 0.236 | 0.16 | +8.3% | −16.4% | 11.6% | 23.7% |
 | | | | | | solv. | 0.247 | 0.142 | +3.4% | −5.8% | 6.6% | 12.5% |
-| 0.0171 (est.) | 0.8 | 20.5 | 0.3188 | 0.06005 | PF | 0.312 | 0.063 | +2.2% | −4.7% | 6.0% | 12.7% |
-| | | | | | solv. | 0.324 | 0.0578 | −1.6% | +3.9% | 5.4% | 11.8% |
 
 At $\varepsilon_\mathrm{KR}=0.0123$ the run reproduces KR96's phase-field values inside the budget: $\sigma^*$ is 0.6%
 and $P$ 0.5% below them, with a budget of 7.2% that includes a 2.9% drift. Against solvability $\sigma^*$ is
@@ -562,7 +565,7 @@ At $\varepsilon_\mathrm{KR}=0.0265$ the comparison is not accepted against eithe
 tip radius is 11 cells and the $\sigma^*$ uncertainty (9.3%) and drift (4.1%) alone use more than the budget,
 although $\sigma^*$ lies 0.5% from solvability. Refining to $\Delta x/W_0=0.6$ (15 cells, input re-calibrated
 for that grid) cuts the uncertainty to 6.0% and the drift to 0.25%, and lowers $\sigma^*$ by 5.3% to 0.1337,
-5.8% below solvability and 16.4% below KR96's phase-field value. This change passes the 10% grid rule, but
+5.8% below solvability and 16.4% below KR96's phase-field value. This change is below 10%, but
 it shows that the close agreement at the coarser grid was partly a grid effect. With increasing anisotropy
 our $\sigma^*$ moves from KR96's phase-field values toward, and at 0.0265 below, the solvability values
 (Fig. 5).
@@ -576,14 +579,14 @@ down: 0.6), plotted at the effective anisotropy it measures on its own grid. Cal
 
 The tip shape gives a complementary comparison. KR96 decomposed the tip as
 
-$$r^2(\varphi,z)=\sum_nA_n(z)\cos4n\varphi,$$
+$$r^2(\varphi,z)=\sum_nA_n(z)\,\cos(4n\varphi),$$
 
 with $r$ and $z$ in units of $\rho$, $\varphi$ the azimuthal angle about the growth axis and the tip at $z=0$,
-fitted the four-fold amplitude as $A_1(z)=A|z|^\alpha$ over approximately $\rho/10\le|z|\le5\rho$, and listed
+fitted the four-fold amplitude as $A_1(z)=A|z|^\alpha$ over approximately $0.1\le|z|\le5$, and listed
 $\alpha$ and $A^{-1}$ in Table I. The exponent $\alpha$ does not depend on the length scale; $A^{-1}$ does, through
 the normalization by $\rho$. Our read-back patch covers a much shorter range, and we fit at the three depths
-$|z|/\rho=0.75$, 1.0 and 1.25 that all the patches at $\varepsilon_\mathrm{KR}=0.0171$ and 0.0265 cover; at 0.0123
-the patch, 1.3 tip radii wide, reaches only $|z|=0.5\rho$. Fitting the same decomposition of our archived
+$|z|=0.75$, 1.0 and 1.25 that all the patches at $\varepsilon_\mathrm{KR}=0.0171$ and 0.0265 cover; at 0.0123
+the patch, 1.3 tip radii wide, reaches only $|z|=0.5$. Fitting the same decomposition of our archived
 crossing heights at those depths gives
 $\alpha=1.655$ and $A^{-1}=10.35$ at $\varepsilon_\mathrm{KR}=0.0171$ (KR96: 1.68 and 10.1), and $\alpha=1.593$
 and 1.615 with $A^{-1}=8.08$ and 8.53 at 0.0265 for $\Delta x/W_0=0.8$ and 0.6 (KR96: 1.62 and 7.8). Three depths
@@ -591,13 +594,13 @@ inside KR96's range make these local fits rough, but the exponents agree within 
 
 ## 3.5. Raw-anisotropy runs and an accidental agreement
 
-Run at raw $\varepsilon_4=0.0171$, the $\lambda=2.8$ base arm lies 1.4% below the solvability $\sigma^*$
-and the $\lambda=2.52$ arm 0.23% above it, and all five arms of the $\lambda=2.8$ control campaign pass the solvability budget (largest 9.2%). Read
-alone, these numbers suggest that the solver converges to solvability theory rather than to KR96's phase-field
-results. Sections 3.2 and 3.3 show that the agreement does not establish this: the raw input is
-2.9% weaker than KR96's anisotropy, which lowers $\sigma^*$ by 5–6%, and the finite width lowers it by a
-further, poorly determined amount. The two errors carry the same sign, and together they happen to bring
-the raw-anisotropy runs to the solvability value.
+An unmatched anisotropy can move a run onto the wrong reference. Run at raw $\varepsilon_4=0.0171$, the
+$\lambda=2.8$ base arm lies 1.4% below the solvability $\sigma^*$ and the $\lambda=2.52$ arm 0.23% above it, and
+all five arms of the $\lambda=2.8$ control campaign pass the solvability budget (largest 9.2%). The agreement comes
+from two errors of the same sign (Sections 3.2 and 3.3): the raw input is 2.9% weaker than KR96's anisotropy,
+which lowers $\sigma^*$ by 5–6%, and the finite width lowers it by a further, poorly determined amount. Agreement
+with either reference at an unmatched anisotropy therefore says nothing about which one a converged solver
+approaches.
 
 # 4. Discussion
 
@@ -611,7 +614,7 @@ nominal $d_0$ (1.3% at this operating point, Appendix B); together they are comp
 $\varepsilon_\mathrm{KR}=0.0123$, which should therefore not be read more finely than about 2%. The sub-cell
 sampling bias of Section 3.4 is about 1%, the interface-width
 control 1.7%, and the grid refinement 3.2% at fixed input or about 5.4% at matched effective anisotropy
-(5.3% measured at $\varepsilon_4=0.0265$). The anisotropy definition is 5.4–6.4%. The largest and least
+(5.3% measured at $\varepsilon_\mathrm{KR}=0.0265$). The anisotropy definition is 5.4–6.4%. The largest and least
 certain term is the extrapolation of the width ladder from $\lambda=2.8$ to $W_0\to0$, 7–18% depending on the
 assumed form. A single-precision solver is therefore adequate for this benchmark by more than an order of
 magnitude.
@@ -620,8 +623,8 @@ magnitude.
 $\lambda=2.8$ unless the label says otherwise. The entries are separate sensitivities, corrections and
 extrapolation ranges, not components of an error sum. Hatched bars are ranges: the anisotropy definition as measured and after the sampling correction of
 Section 3.4, and the $W_0\to0$ extrapolations of the width ladder from $\lambda=2.8$ (Fig. 3a). The estimator and sampling biases are estimates; the capillary-length entry is the
-difference between the effective and the nominal $d_0$ at the calibrated input (Appendix B). Vertical lines: the 10% acceptance budget and the separation between KR96's phase-field and
-solvability values.](figures/fig6_error_budget.png){#fig:budget}
+difference between the effective and the nominal $d_0$ at the calibrated input (Appendix B). Vertical lines: the separation between KR96's phase-field and solvability values (dotted, 9.0%)
+and the 10% acceptance budget (dash-dot).](figures/fig6_error_budget.png){#fig:budget}
 
 The quantities that decide whether a 3D tip-selection result agrees with a reference at the 5% level are the
 definition of the anisotropy strength, the lattice spacing and the slow width convergence, and all three
@@ -677,8 +680,9 @@ estimate of three-dimensional tip selection and the solvability column as an app
 quantity. The two differ by 9–13% in $\sigma^*$ at the three anisotropies used here. KR96 state that their
 phase-field values are independent of $d_0/W_0$ to within 10%, and they give them to two significant figures,
 which alone means a rounding interval of about $\pm1.4\%$ at $\varepsilon_4=0.0123$ and $\pm3\%$ at 0.0265. The
-letter also does not say in so many words that the tabulated $\varepsilon_4$ are the grid-corrected values;
-we follow the reading implied by its text.
+letter defines the grid-corrected anisotropy and describes it as what lets it resolve small anisotropies, but it
+does not label the column of Table I explicitly; our comparison assumes that the column holds the grid-corrected
+values, as the text implies.
 
 Our residual uncertainty is of the same size as the gap between the columns. As an illustration at
 $\varepsilon_\mathrm{KR}=0.0171$, start from the sampling-corrected $\sigma^*\approx0.0601$. If the grid effect
@@ -704,8 +708,8 @@ took 95 min for 315,690 steps on an NVIDIA L40S, and the largest run, the calibr
 arm (335 million voxels, 19.0 GiB), took 8.8 h for 574,322 steps. Including checkpoint read-back, the L40S
 sustained 6.0–8.9 $\times10^9$ voxel updates per second across all runs. The Intel Arc 140V integrated GPU of
 a 2024 laptop ran the $\lambda=5.0$–4.0 arms at 0.8–0.9 $\times10^9$ voxel updates per second, so the
-$\lambda=4$ anchor takes 99 min there; the $\lambda=2.8$ base arm (7.4 GiB) would take about 12–14 h at
-those rates, and we have not run it on that machine.
+$\lambda=4$ anchor takes 99 min there; projected from the same rates, the $\lambda=2.8$ base arm (7.4 GiB)
+would take about 12–14 h.
 
 Two WebGPU constraints shaped the implementation. WGSL has no 64-bit floating-point type, which this study
 shows is not a limitation for steady tip selection at these run lengths. Drivers also cap the size of a
@@ -739,7 +743,7 @@ allocation and accumulated single-precision rounding would next be tested.
    vendors.
 2. Comparisons with KR96 require the anisotropy strength to be matched first. A raw input is 3–4% weaker than
    KR96's grid-corrected value at $\Delta x/W_0=0.8$, which moved $\sigma^*$ by 5–8% in the paired raw and
-   calibrated runs. A one-step calibration
+   calibrated runs at that spacing. A one-step calibration
    from equilibrium shapes removes the mismatch, and the shifts it causes were predicted from KR96's own
    solvability slopes to within about 1%.
 3. At matched anisotropy and $\Delta x/W_0=0.8$, $\sigma^*$ lies within 5% of KR96's phase-field values at
@@ -755,7 +759,8 @@ allocation and accumulated single-precision rounding would next be tested.
    of the two a converged solver approaches. Measuring the discrete kinetics on curved, moving fronts is the
    most direct next test.
 5. Checkpoint schedules for tip metrology on a lattice should sample the sub-cell phase evenly; a schedule
-   commensurate with the lattice hid a 0.7% oscillation and its bias in one of our runs.
+   commensurate with the lattice hid the sub-cell oscillation of the tip radius (0.7% in the run's
+   raw-anisotropy twin) and its bias in one of our runs.
 6. The code, protocols and checkpoint archives are open, so the benchmark can be rerun in a web browser and
    the reported results re-derived from the archived data.
 
@@ -769,19 +774,29 @@ Along a principal direction the 19-point Laplacian reduces to $L_h=\partial_{xx}
 with $h=\Delta x/W_0$. For a planar front with interface factor $a$, write $q$ for the phase field,
 $z=x/(\sqrt2\,a)$ and $\eta=h^2/a^2$. The static profile becomes
 
-$$q=-\tanh z+\eta\left(\frac{z}{12}-\frac{\tanh z}{6}\right)\mathrm{sech}^2z+O(\eta^2), \tag{A.1}$$
+$$q=-\tanh(z)+\eta\left(\frac{z}{12}-\frac{\tanh(z)}{6}\right)\mathrm{sech}^2(z)+O(\eta^2), \tag{A.1}$$
 
-and at first order in the front speed $V$ the temperature $u=u_s+V\theta$ obeys $DL_h\theta=q'/2$, whose solution
-in terms of $q$ acquires a correction of the same order. Projecting the phase equation on the translation mode
-with the weight $(1-q^2)^2$ gives the kinetic coefficient
+where the prime denotes $d/dx$ along the normal. Because the leading truncation error of $L_{19}$ is isotropic
+(Eq. 5), the same one-dimensional reduction holds for the $\langle110\rangle$ and $\langle111\rangle$ normals,
+with $x$ the distance along the normal. At first order in the front speed $V$ the temperature $u=u_s+V\theta$,
+with $u_s$ its value far behind the front, obeys $DL_h\theta=q'/2$ with $\theta\to0$ far behind the front
+($q\to1$); in terms of $q$,
 
-$$\beta_0(h,a)=\frac{a_1a}{\lambda}\left(\tilde\tau-\frac{a_2\lambda}{D}\right)+\frac{h^2}{a}\left[\frac{a_1\tilde\tau}{20\lambda}+\frac{331}{5040\sqrt2\,D}\right]+O(h^4), \tag{A.2}$$
+$$\theta(q)=\frac{a}{\sqrt2\,D}\left\{\ln\frac{1+q}{2}+\eta\left[\frac{1}{12}\ln\frac{1+q}{2}+\frac18-\frac q6+\frac{q^2}{24}\right]\right\}+O(\eta^2). \tag{A.2}$$
+
+Multiplying the phase equation by $q'$ and integrating over the front (the projection on the translation mode)
+leaves the weight $(1-q^2)^2$ on the thermal term. With that weight normalized on $[-1,1]$, the moments
+$\langle\ln[(1+q)/2]\rangle=-47/60$, $\langle q\rangle=0$ and $\langle q^2\rangle=1/7$ give the first-order thermal
+coefficient $-47/720+1/8+1/168=331/5040$, of which the inverse of $L_h$ contributes $180/5040$ and the change of the
+profile $151/5040$. The kinetic coefficient is then
+
+$$\beta_0(h,a)=\frac{a_1a}{\lambda}\left(\tilde\tau-\frac{a_2\lambda}{D}\right)+\frac{h^2}{a}\left[\frac{a_1\tilde\tau}{20\lambda}+\frac{331}{5040\sqrt2\,D}\right]+O(h^4), \tag{A.3}$$
 
 where $\tilde\tau=\tau/a^2$ in units of $\tau_0$; the first term in the bracket comes from the change of the static
 profile and the second from the thermal and phase-profile corrections at first order in $V$. Setting $\beta_0=0$
 through $O(h^2)$ and using $a_1a_2=47\sqrt2/120$ gives
 
-$$\tilde\tau=\frac{a_2\lambda}{D}\left[1-\left(\frac{1}{20}+\frac{331}{3948}\right)\frac{h^2}{a^2}\right]=\frac{a_2\lambda}{D}\left[1-\frac{1321}{9870}\,\frac{h^2}{a^2}\right], \tag{A.3}$$
+$$\tilde\tau=\frac{a_2\lambda}{D}\left[1-\left(\frac{1}{20}+\frac{331}{3948}\right)\frac{h^2}{a^2}\right]=\frac{a_2\lambda}{D}\left[1-\frac{1321}{9870}\,\frac{h^2}{a^2}\right], \tag{A.4}$$
 
 which is Eq. (4) with $\tau=a^2\tilde\tau$.
 
@@ -843,7 +858,7 @@ normalization throughout.
 # Data and code availability
 
 The source code is available under the MIT license at <https://github.com/fronkt/solidify>, and the released
-application is archived on nanoHUB [@SolidifyNanoHUB]. The tag cms-submission-1 of that repository holds the
+application is archived on nanoHUB [@SolidifyNanoHUB]. The tag cms-submission-2026-11-28 of that repository holds the
 solver revision used for every run, the run harnesses, the protocols, all result files and CPU replays
 (docs/validation/), the double-precision port, the scripts that produce the tables, figures and result numbers
 of this paper from those files (paper/cms/), and the research notes that record the method tests

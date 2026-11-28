@@ -27,7 +27,7 @@ I believe the work fits the journal's interest in validated computational method
 non-first-principles method against a published three-dimensional reference, quantifies each numerical error
 separately, and shows that single precision is not the limiting error of a portable browser solver on this
 benchmark. The source code, run protocols, result files and the scripts that produce the tables, figures and result numbers
-are public (https://github.com/fronkt/solidify, tag cms-submission-1), and the raw checkpoint data are deposited on
+are public (https://github.com/fronkt/solidify, tag cms-submission-2026-11-28), and the raw checkpoint data are deposited on
 Zenodo (doi:10.5281/zenodo.24617045).
 
 This manuscript has not been published and is not under consideration elsewhere. A separate manuscript on the

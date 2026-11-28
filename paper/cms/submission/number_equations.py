@@ -20,8 +20,10 @@ def q(tag):
     return "{%s}%s" % (M, tag)
 
 
-def mrun(text):
+def mrun(text, plain=False):
     r = etree.Element(q("r"))
+    if plain:  # normal text: upright, no math spacing around "."
+        etree.SubElement(etree.SubElement(r, q("rPr")), q("nor"))
     etree.SubElement(r, q("t")).text = text
     return r
 
@@ -57,7 +59,7 @@ def number(docx, md):
                 om.remove(k)
                 e.append(k)
             e.append(mrun("#"))
-            etree.SubElement(etree.SubElement(e, q("d")), q("e")).append(mrun(tag))
+            etree.SubElement(etree.SubElement(e, q("d")), q("e")).append(mrun(tag, plain=True))
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
             for item in zin.infolist():
                 data = (etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)

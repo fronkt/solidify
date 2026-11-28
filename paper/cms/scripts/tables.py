@@ -67,22 +67,33 @@ corr = L["e171calSamplingCorrected"]
 t5 = [r"| $\varepsilon_\mathrm{KR}$ | $\Delta x$ | $\rho$ (cells) | $P$ | $\sigma^*$ | KR96 | $P_\mathrm{ref}$ | "
       r"$\sigma^*_\mathrm{ref}$ | $e_P$ | $e_\sigma$ | $B_P$ | $B_\sigma$ |",
       "|:--------|-----:|-----:|------:|-------:|:-----|------:|------:|------:|------:|------:|------:|"]
-for name, row in (("e123cal", "0.0123"), ("e171cal", "0.0171"), ("e265cal", "0.0265"), ("e265cal06", "0.0265")):
-    a = A[name]
-    for ref, e, bud, ok, rp, rs in (("PF", a["errPF"], a["budgetPF"], a["acceptedPF"], kr[row]["pfP"], kr[row]["pfSigma"]),
-                                    ("solv.", a["errSolv"], a["budgetSolv"], a["acceptedSolv"], kr[row]["solvP"], kr[row]["solvSigma"])):
-        lead = (f"| {row} | {a['dx']:.1f} | {a['rhoCells']:.1f} | {a['P']:.4f} | {a['sigmaStar']:.5f} |" if ref == "PF"
-                else "| | | | | |")
-        t5.append(lead + f" {ref} | {rp:g} | {rs:g} | {pct(e['P'])} | {pct(e['sigmaStar'])} | "
-                  f"{bold_if(pct(bud['P'], False), ok)} | {bold_if(pct(bud['sigmaStar'], False), ok)} |")
-a = A["e171cal"]
-for ref, e, bud, rp, rs in (("PF", corr["errPF"], corr["budgetPF_corrected_w28Drift"], kr["0.0171"]["pfP"], kr["0.0171"]["pfSigma"]),
-                            ("solv.", corr["errSolv"], corr["budgetSolv_corrected_w28Drift"], kr["0.0171"]["solvP"],
-                             kr["0.0171"]["solvSigma"])):
-    ok = bud["P"] <= 0.1 and bud["sigmaStar"] <= 0.1
-    lead = (f"| 0.0171\u00a0(est.) | 0.8 | {a['rhoCells']:.1f} | {corr['P']:.4f} | {corr['sigmaStar']:.5f} |" if ref == "PF"
-            else "| | | | | |")
-    t5.append(lead + f" {ref} | {rp:g} | {rs:g} | {pct(e['P'])} | {pct(e['sigmaStar'])} | "
-              f"{bold_if(pct(bud['P'], False), ok)} | {bold_if(pct(bud['sigmaStar'], False), ok)} |")
+def rows_for(label, dx, cells, P, sig, row, comps):
+    """Two rows (PF, solv.) for one run; comps = [(errs, budgets, bold)] in that order."""
+    out = []
+    for (ref, pk, sk), (e, bud, bold) in zip((("PF", "pfP", "pfSigma"), ("solv.", "solvP", "solvSigma")), comps):
+        lead = (f"| {label} | {dx:.1f} | {cells:.1f} | {P:.4f} | {sig:.5f} |" if ref == "PF" else "| | | | | |")
+        out.append(lead + f" {ref} | {kr[row][pk]:g} | {kr[row][sk]:g} | {pct(e['P'])} | {pct(e['sigmaStar'])} | "
+                   f"{bold_if(pct(bud['P'], False), bold)} | {bold_if(pct(bud['sigmaStar'], False), bold)} |")
+    return out
+
+
+def ok(b):
+    return b["P"] <= 0.1 and b["sigmaStar"] <= 0.1
+
+
+e123, e171, e265, e265f = A["e123cal"], A["e171cal"], A["e265cal"], A["e265cal06"]
+# bold = accepted and not superseded; the recorded 0.0171 row passes the PF budget only because its drift is
+# under-measured by aliased sampling (Section 3.4), so it is not bold and the estimate follows it directly
+t5 += rows_for("0.0123", 0.8, e123["rhoCells"], e123["P"], e123["sigmaStar"], "0.0123",
+               [(e123["errPF"], e123["budgetPF"], e123["acceptedPF"]), (e123["errSolv"], e123["budgetSolv"], e123["acceptedSolv"])])
+t5 += rows_for("0.0171\u00a0(aliased)", 0.8, e171["rhoCells"], e171["P"], e171["sigmaStar"], "0.0171",
+               [(e171["errPF"], e171["budgetPF"], False), (e171["errSolv"], e171["budgetSolv"], False)])
+cells_c = e171["rhoCells"] / (1 + corr["rhoBias"])  # radius at the cycle average
+t5 += rows_for("0.0171\u00a0(est.)", 0.8, cells_c, corr["P"], corr["sigmaStar"], "0.0171",
+               [(corr["errPF"], corr["budgetPF_corrected_w28Drift"], ok(corr["budgetPF_corrected_w28Drift"])),
+                (corr["errSolv"], corr["budgetSolv_corrected_w28Drift"], ok(corr["budgetSolv_corrected_w28Drift"]))])
+for a in (e265, e265f):
+    t5 += rows_for("0.0265", a["dx"], a["rhoCells"], a["P"], a["sigmaStar"], "0.0265",
+                   [(a["errPF"], a["budgetPF"], a["acceptedPF"]), (a["errSolv"], a["budgetSolv"], a["acceptedSolv"])])
 out5 = "\n".join(t5) + "\n"
 open(os.path.join(ROOT, "paper", "cms", "data", "table5.md"), "w", encoding="utf-8").write(out5)

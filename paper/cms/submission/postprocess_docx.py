@@ -67,6 +67,12 @@ for t in d.tables:
                 par.paragraph_format.line_spacing = None
                 par.paragraph_format.first_line_indent = None
     # rules above the header and below the last row, as in a booktabs table
+    for c in t.rows[0].cells:  # header rule
+        tcPr = c._tc.get_or_add_tcPr()
+        b = tcPr.find(qn("w:tcBorders"))
+        if b is None:
+            b = OxmlElement("w:tcBorders"); tcPr.append(b)
+        border(b, "w:bottom", 4)
     for tag, r in (("w:top", t.rows[0]), ("w:bottom", t.rows[-1])):
         for c in r.cells:
             tcPr = c._tc.get_or_add_tcPr()

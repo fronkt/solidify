@@ -16,7 +16,8 @@ the figure PDFs and their placed widths) covered legibility and typesetting.
 |-------|-------|---------|-------------|
 | Round 0 (as submitted-ready 2026-11-27) | 6/10 | Almost | baseline |
 | Round 1 fixes -> Round 2 review | 6/10 | Almost | equation and figure numbering, figure legibility, acceptance formulas, kinetic-check definition, held-out <111> result, narrative and scope fixes |
-| Round 2 fixes -> Round 3 review | see below | | Appendices A (kinetic derivation, residual table) and B (equilibrium protocol, effective d0), systematic offsets in the budget, Table 5 with reference values, Fig. 5 relative to PF, graphical abstract redesign |
+| Round 2 fixes -> Round 3 review | 6/10 | Almost | Appendices A (kinetic derivation, residual table) and B (equilibrium protocol, effective d0), systematic offsets in the budget, Table 5 with reference values, Fig. 5 relative to PF, graphical abstract redesign |
+| Round 3 fixes (final) | not re-reviewed | | Table 5 aliased row unbolded and estimate adjacent, Appendix A intermediate steps, consistent KR96 definition, scope slips, release tag |
 
 ## Round 1 review (raw, verbatim)
 
@@ -498,3 +499,82 @@ Tables and figures
 8. Build: captions kept together and with their floats; space after a table now also when a heading's bookmark
    follows it; bold "Fig. N."; Elsevier subsection numbers "2.1."; reference colon capitalization made consistent;
    [34] cited as Computing in Cardiology 52.
+
+
+## Round 3 review (fresh thread 01a22440-2683-74a0-9bd4-1694792932e4) — 6/10, Almost
+
+<details>
+<summary>gpt-6.1-sol xhigh, findings (verbatim headings and findings; long per-figure prose condensed)</summary>
+
+**1. Overall score: 6/10 — weak accept, subject to revision.** The central result is supported: arithmetic
+precision is a much smaller effect than anisotropy calibration and spatial discretization at the tested operating
+points. The manuscript is close to submission, but several presentation and reproducibility issues should be
+resolved first.
+
+**2. Summary.** This paper separates arithmetic, anisotropy-definition, metrology, and discretization effects in
+three-dimensional dendrite-tip selection using a single-precision WebGPU solver. Its strongest contribution is the
+controlled precision comparison, supported by equilibrium anisotropy calibration and a width ladder that
+demonstrates why small pairwise changes do not establish convergence. The paper supports its bounded
+error-separation claim; it does not establish continuum-converged tip selection across the three anisotropies.
+That distinction is generally handled well.
+
+**3. Strengths:** convincing arithmetic comparison (~0.13%); physically meaningful anisotropy calibration with the
+<111> support test; a useful convergence argument (width ladder; fixed-grid vs continuum limit distinguished);
+a valuable metrology finding (aliasing); unfavorable results retained and interpreted; strong reproducibility
+provisions.
+
+**4. Weaknesses.** CRITICAL: none identified.
+- MAJOR 1 — Table 5 gives visual authority to an acceptance classification that the analysis supersedes (bold
+  "accepted" on the aliased 0.0171 row). Fix: label it as aliased/superseded, place the estimate beside it,
+  revise the bolding convention; keep every value.
+- MAJOR 2 — The relaxation-time correction needs a more reproducible derivation: Appendix A jumps over the
+  temperature correction and projection that produce 331/(5040 sqrt2 D); define q'; explain the stencil
+  reduction for diagonal normals. "I found no demonstrated algebraic error in the displayed correction."
+- MAJOR 3 — The evidential status of KR96's anisotropy definition is inconsistent (categorical in 2.5/3.3,
+  "implied reading" in 4.3). Fix: state the mapping once, consistently.
+- MINOR — "10% convergence rule" / "10% grid rule" conflated with the Eq. (7) acceptance budget.
+- MINOR — numerical and scope slips: est. row rho should be 20.6 cells (20.51321/(1-0.0048428)); "5-8% in the
+  paired raw and calibrated runs" omits the refined pair (6.42%, 8.45%, 3.80%); "each run lasts about 15
+  diffusion times" holds for the calibrated runs only (lambda = 5 ladder run: 12.39, final span 1.85); the hidden
+  0.7% oscillation is the twin's measured amplitude (0.6785%); Fig. 6 matched-grid label should read eps_KR;
+  morphology coordinates normalized by rho twice.
+- MINOR — introduction background and protocol chronology; Section 3.5 "read alone ... suggest" framing.
+- MINOR — "we have not run it on that machine" phrasing; describe the 12-14 h as a projection.
+
+**6. Consistency audit:** all main numbers agree with the ledger (precision -0.05049% / +0.130337%; width
+extrapolations 6.857/12.338/18.340%; matched grid -5.32696%; KR96 separations 9.42/9.00/12.68%; Table 5 budgets;
+hardware, memory, throughput, wall times, equilibrium calibration, capillary-length deficits; identities
+Vd0/D = 2P^2 sigma* and rho/d0 = 1/(P sigma*)).
+
+**7-9.** Readability: compact metrology definitions; Ivantsov result applies to an isothermal paraboloid; lead 4.2
+with the 6-11% vs 4.7% comparison. No pervasive stacked hedges; abstract opens on the error-separation problem;
+conclusion ends positively. Visual: consistent typography, readable equations, no clipping; Fig. 3 should flag the
+calibrated diamond as the aliased measurement; Fig. 6 label; graphical abstract should say the 5.3% grid effect is
+from the 0.0265 pair and mark the extrapolation as a range.
+
+**10. Verdict: Almost.** "A new simulation campaign is not required for the paper's present scope."
+</details>
+
+### Fixes implemented (Round 3)
+
+1. Table 5 regenerated: the 0.0171 row is labelled "(aliased)" and no longer bold; the sampling-corrected estimate
+   follows it directly with rho = 20.6 cells; the caption explains that the estimate supersedes the recorded
+   classification; bold now means accepted and not superseded.
+2. Appendix A: defines the prime, explains why the one-dimensional reduction holds for <110> and <111> (the
+   leading truncation error of L19 is isotropic), gives theta(q) (A.2) with its boundary condition, the projection
+   with the (1-q^2)^2 weight, the three moments and the 331/5040 split (180/5040 + 151/5040); equations renumbered
+   A.1-A.4. All steps checked against scripts/research/quant3d-lattice-kinetic.md.
+3. KR96 definition stated once: KR96 define the grid-corrected anisotropy by equilibrium-shape matching (quoted
+   in refs-ledger.md); the paper reads their Table I column as that value and says so in 2.5 and 4.3 consistently.
+4. "Convergence rule"/"grid rule" replaced by "pairwise changes below 10%"; "each calibrated run"; conclusions say
+   "at that spacing" for the 5-8% shift and attribute the 0.7% amplitude to the raw-anisotropy twin; Ivantsov
+   scoped to an isothermal paraboloid; morphology depths written in units of rho once; Section 3.5 reframed around
+   how an unmatched anisotropy moves a run onto the wrong reference; 4.4 runtime stated as a projection; eps_KR for
+   the 0.0265 matched pair in text and Fig. 6; Fig. 3 caption flags the aliased diamond; graphical abstract labels
+   "grid refinement (0.0265 pair)" and "width extrapolation (range)".
+5. Release tag: the paper and cover letter now cite tag cms-submission-2026-11-28 (created at the final commit);
+   the earlier cms-submission-1 tag predates this loop's script changes and is left unchanged.
+
+Not changed: no Ivantsov original citation (optional per all three rounds); the failed temperature-perturbation
+arm stays in Section 2.1 as one neutral sentence; Fig. 2 has no late-time inset (the stationarity numbers are in
+the text).

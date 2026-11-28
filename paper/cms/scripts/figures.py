@@ -69,7 +69,7 @@ X, Y, D, rho171 = tip_patch("e171cal-000315690.json")
 lev = np.arange(0.25, 2.01, 0.25)
 cs = a1.contour(X, Y, D, levels=lev, colors=BLUE, linewidths=1.0)
 for t in a1.clabel(cs, levels=lev[1::2], fmt="%.2f", fontsize=7.5, inline_spacing=2):
-    t.set_bbox(dict(fc="white", ec="none", pad=0.4)); t.set_zorder(5)
+    t.set_bbox(dict(fc="white", ec="none", pad=1.2)); t.set_zorder(5)
 th = np.linspace(0, math.pi / 2, 200)
 for d in lev:  # paraboloid of the same tip radius: depth = r^2 / 2
     r = math.sqrt(2 * d)
@@ -98,8 +98,9 @@ handles += [plt.Line2D([], [], color=INK2, lw=1.4, label="along [100]"),
             plt.Line2D([], [], color=INK, lw=0.8, ls=":", label=r"paraboloid $r^2/2\rho^2$")]
 a2.set_xlim(0, 2.8); a2.set_ylim(0, 3.0)
 a2.set_xlabel(r"distance from axis $r/\rho$"); a2.set_ylabel(r"depth below tip $(z_\mathrm{tip}-z)/\rho$")
-a2.legend(handles=handles, loc="upper left", handlelength=2.6, frameon=True, facecolor="white", edgecolor="none",
-          framealpha=1)
+# case legend top left, line-style legend bottom right: neither covers a curve
+a2.add_artist(a2.legend(handles=handles[:2], loc="upper left", handlelength=2.6, frameon=False))
+a2.legend(handles=handles[2:], loc="lower right", handlelength=2.6, frameon=False)
 a2.set_title("profiles along [100] and [110]", loc="left")
 tag(a2, "(b)")
 fig.tight_layout()
@@ -239,7 +240,7 @@ items = [
     ("capillary length, effective vs nominal $d_0$", L["d0Deficit"]["cal0171_dx08_R20"], None),
     ("width $\\lambda$ 2.8$\\to$2.52", abs(c28["width"]["sigmaStar"]), None),
     ("grid $\\Delta x$ 0.8$\\to$0.6, fixed input", abs(c28["dx"]["sigmaStar"]), None),
-    ("grid $\\Delta x$ 0.8$\\to$0.6, matched $\\varepsilon_\\mathrm{eff}$ ($\\varepsilon_4 = 0.0265$)",
+    ("grid $\\Delta x$ 0.8$\\to$0.6, matched $\\varepsilon_\\mathrm{eff}$ ($\\varepsilon_\\mathrm{KR} = 0.0265$)",
      abs(gm["measured_0265_cal06_vs_cal"]), None),
     ("anisotropy definition (raw vs $\\varepsilon_\\mathrm{eff}$)", abs(corr["definitionEffectCorrected"]),
      abs(L["definitionEffect"]["0.0171_e171cal_vs_w28"]["sigmaStar"])),
@@ -269,6 +270,7 @@ ax.text(10 * 1.08, 1.06, "10% budget", transform=ax.get_xaxis_transform(), ha="l
 ax.set_yticks(yy); ax.set_yticklabels([i[0] for i in items], fontsize=8)
 ax.set_ylim(-0.6, len(items) - 0.4)
 ax.set_xscale("log"); ax.set_xlim(floor, 40); ax.set_xlabel(r"$|\Delta\sigma^*|/\sigma^*$ (%)")
+ax.set_xticks([1e-4, 1e-3, 1e-2, 1e-1, 1, 10]); ax.set_xticklabels(["0.0001", "0.001", "0.01", "0.1", "1", "10"])
 ax.grid(axis="y", visible=False)
 fig.tight_layout()
 save(fig, "fig6_error_budget")
@@ -278,10 +280,10 @@ fig, g = plt.subplots(figsize=(13 / 2.54, 5 / 2.54))
 ga = [("fp64 vs fp32 arithmetic", abs(L["precision"]["w28"]["fp64_vs_fp32"]["sigmaStar"]), None),
       ("time step halved", abs(c28["dt"]["sigmaStar"]), None),
       ("interface 10% narrower", abs(c28["width"]["sigmaStar"]), None),
-      ("grid refinement", abs(gm["measured_0265_cal06_vs_cal"]), None),
+      ("grid refinement (0.0265 pair)", abs(gm["measured_0265_cal06_vs_cal"]), None),
       ("anisotropy definition", abs(corr["definitionEffectCorrected"]),
        abs(L["definitionEffect"]["0.0171_e171cal_vs_w28"]["sigmaStar"])),
-      ("width extrapolation", abs(fw["quadratic"]["interceptVsFitAt28"]), abs(fw["linear"]["interceptVsFitAt28"]))]
+      ("width extrapolation (range)", abs(fw["quadratic"]["interceptVsFitAt28"]), abs(fw["linear"]["interceptVsFitAt28"]))]
 yy = np.arange(len(ga))[::-1]
 lo = 0.01
 for y, (lab, v, v2) in zip(yy, ga):
@@ -294,7 +296,7 @@ for y, (lab, v, v2) in zip(yy, ga):
         txt = f"{v * 100:.2g}–{v2 * 100:.2g}%"
     g.text(1.02, y, txt, transform=g.get_yaxis_transform(), va="center", ha="left", fontsize=8.5, clip_on=False)
 g.axvline(sep, color=INK2, lw=1.0, ls=":")
-g.text(sep * 0.85, yy[0], "gap between\nKR96 references", ha="right", va="center", fontsize=7.5, color=INK2,
+g.text(sep * 0.85, yy[0], "gap between\nKR96 references", ha="right", va="center", fontsize=8, color=INK,
        linespacing=0.95)
 g.set_yticks(yy); g.set_yticklabels([i[0] for i in ga], fontsize=8.5)
 g.set_xscale("log"); g.set_xlim(lo, 40); g.minorticks_off(); g.grid(axis="y", visible=False)
