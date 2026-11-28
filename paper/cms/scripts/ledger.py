@@ -215,7 +215,16 @@ for fname, sess in (("quant3d-q3d-equilibrium-2026-11-26.json", "s1"), ("quant3d
         eq.append({"session": sess, "geometry": cfg["name"], "dx": cfg["dx"], "R": cfg["radius"], "lambda": cfg["lambda"],
                    "epsRaw": cfg["epsilon"], "epsEff": m["epsilon"], "epsEffError": m["epsilonError"],
                    "ratio": m["epsilon"] / cfg["epsilon"], "d0Effective": m["d0Effective"],
-                   "d0Nominal": 0.8838834764831844 / cfg["lambda"]})
+                   "d0Nominal": 0.8838834764831844 / cfg["lambda"],
+                   # held-out <111> support minus the single-harmonic Wulff value (1 - 5 eps/3), in units of the
+                   # shape scale, and as a fraction of the <111> anisotropic part 5 eps/3
+                   "heldOut111Residual": m["heldOut111RelativeResidual"],
+                   "heldOut111Fraction": m["heldOut111RelativeResidual"] / (5 * m["epsilon"] / 3)})
+held111 = {f"dx{dx}": {"maxAbsResidual": max(abs(e["heldOut111Residual"]) for e in eq if e["dx"] == dx),
+                       "maxAbsFraction": max(abs(e["heldOut111Fraction"]) for e in eq if e["dx"] == dx),
+                       "minAbsFraction": min(abs(e["heldOut111Fraction"]) for e in eq if e["dx"] == dx),
+                       "allNegative": all(e["heldOut111Residual"] < 0 for e in eq if e["dx"] == dx), "n": sum(e["dx"] == dx for e in eq)}
+           for dx in (0.8, 0.6)}
 
 # ---- headline comparisons ----
 cal = {"0.0123": A[("q3d-s2", "e123cal")], "0.0171": A[("q3d-s1", "e171cal")],
@@ -357,7 +366,7 @@ ledger = {
     "gridAtMatchedAnisotropy": grid_matched,
     "arms": arms, "controls28": controls28, "controls40": controls40, "controls265": controls265,
     "widthLadder": ladder, "widthFits": fits, "precision": precision, "portability": portability,
-    "equilibrium": eq, "calibratedRows": cal, "definitionEffect": definition, "predictionMiss": prediction_miss,
+    "equilibrium": eq, "heldOut111": held111, "calibratedRows": cal, "definitionEffect": definition, "predictionMiss": prediction_miss,
 }
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
