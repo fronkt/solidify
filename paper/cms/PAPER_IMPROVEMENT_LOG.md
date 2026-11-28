@@ -15,7 +15,8 @@ the figure PDFs and their placed widths) covered legibility and typesetting.
 | Round | Score | Verdict | Key changes |
 |-------|-------|---------|-------------|
 | Round 0 (as submitted-ready 2026-11-27) | 6/10 | Almost | baseline |
-| Round 1 fixes -> Round 2 review | see below | | equation and figure numbering, figure legibility, acceptance formulas, kinetic-check definition, held-out <111> result, narrative and scope fixes |
+| Round 1 fixes -> Round 2 review | 6/10 | Almost | equation and figure numbering, figure legibility, acceptance formulas, kinetic-check definition, held-out <111> result, narrative and scope fixes |
+| Round 2 fixes -> Round 3 review | see below | | Appendices A (kinetic derivation, residual table) and B (equilibrium protocol, effective d0), systematic offsets in the budget, Table 5 with reference values, Fig. 5 relative to PF, graphical abstract redesign |
 
 ## Round 1 review (raw, verbatim)
 
@@ -319,3 +320,181 @@ Text (`manuscript.md`)
 
 Not changed (and why): no appendix with the full 1321/9870 derivation (the derivation is in the archived research
 notes cited by the availability statement); no Ivantsov original citation (the cited reviews cover it).
+
+
+## Round 2 review (raw, verbatim)
+
+<details>
+<summary>gpt-6.1-sol xhigh, fresh thread 01a2242d-f157-7712-b5df-54dc05f2335e — 6/10, Almost</summary>
+
+## 1. Overall score: **6/10**
+
+A useful contribution that needs substantive revision of the methods documentation and interpretation before submission. I found no fatal physical error or substantive transcription error in the principal result tables.
+
+## 2. Summary
+
+The manuscript presents a controlled audit of arithmetic precision, anisotropy calibration, discretization, and tip metrology in a three-dimensional WebGPU phase-field solver. Its strongest result—the maximum 0.13% change in terminal selection constant between matched float32 and float64 calculations—is supported for the two tested operating points. The principal weaknesses concern reproducibility of the new kinetic correction and equilibrium calibration, incomplete accounting of known systematic effects, and several statements that confuse operational benchmark acceptance with convergence.
+
+## 3. Strengths, ranked
+
+- **Well-controlled precision comparison.** Holding the discrete update, rounded inputs, grid, schedule, and metrology fixed makes the float32/float64 comparison persuasive (L285–293, L375–399). This result should remain prominent and direct.
+- **Anisotropy is treated as a measured numerical quantity.** Distinguishing input, effective, and target anisotropy materially improves the reference comparison; the held-out support direction provides a useful additional check (L261–283).
+- **The width ladder exposes misleading pairwise convergence checks.** Small changes under individual controls coexist with appreciable extrapolation dependence (L407–439).
+- **Adverse results remain visible.** The high-anisotropy discrepancy and the sampling problem are reported quantitatively rather than concealed behind an acceptance label (L507–548).
+- **The main mathematical definitions are coherent.** The tip-radius definition, \(P\), \(\sigma^*\), their derived identities, the 19-point stencil, and the stated diffusion stability factor are mutually consistent.
+- **The work has practical computational value.** Hardware portability, memory requirements, timings, and archived replay procedures make the study relevant to computational materials modelling.
+
+## 4. Weaknesses, ranked
+
+### CRITICAL
+
+None identified from the supplied material.
+
+### MAJOR
+
+**M1. The new lattice-kinetic correction is insufficiently documented for independent assessment — L134–160.**
+
+Equation (4) introduces the specific coefficient \(1321/9870\), supported by an asserted modified-equation derivation and 99 travelling-front cases. The manuscript provides neither enough derivation to assess the coefficient nor a validation table showing absolute residuals. Convergence ratios alone do not establish the practical magnitude of the remaining kinetics.
+
+The absence of successful validation at the production spacing is a genuine limitation. It does **not** invalidate the arithmetic comparison, and the manuscript appropriately avoids claiming zero production-grid kinetics.
+
+**M2. The equilibrium calibration is central but not reproducible from the methods as written — L263–283, L473–475, L693–695.**
+
+The feedback-controlled relaxation lacks the volume definition, feedback law, stopping criterion, relaxation duration, and support-fitting details. Figure 4 introduces support-fit uncertainties without explaining their calculation. Effective capillary lengths appear in Limitations without explaining how they were extracted.
+
+The calibration results themselves support the reported anisotropy matching; additional generic hedging would not improve them.
+
+**M3. Some interpretation statements exceed what their particular evidence establishes — L37–40, L437–439, L664–667, L721–725.**
+
+There are two distinct problems:
+
+- The abstract’s “vanishing width” extrapolation omits the essential fixed-\(\Delta x/W_0\) qualification. The body correctly identifies this as a limit of the lattice model, rather than demonstrated continuum convergence.
+- The assertion that the 10% budget “cannot discriminate” references separated by 9–13% is contradicted by Table 5: at the lowest anisotropy, the phase-field comparison passes and the solvability comparison fails. The unresolved issue is the **converged value**, not the mathematical discriminating ability of the acceptance rule.
+
+The graphical abstract also labels the width extrapolation “≤18%.” The tested fit forms provide a range of estimates, not an established upper bound.
+
+**M4. The sensitivity inventory omits known effects relevant to percent-level comparison — L228–229, L583–597, L693–695.**
+
+The reported \(\sigma^*\) uses nominal \(d_0\), while the equilibrium calculations indicate a smaller effective capillary length. Because \(\sigma^*\propto d_0\), this approximately 1.2–1.3% normalization effect deserves visibility alongside the other sensitivities.
+
+Similarly, the reported 0.8% synthetic estimator bias is absent from Figure 6, and the manuscript does not establish whether it is already represented by \(u_\sigma\). These omissions matter particularly when discussing the 0.6% agreement at the lowest anisotropy. They do not overturn the larger separation between arithmetic and discretization effects.
+
+### MINOR
+
+- **The opening delays the scientific problem — L26–28, L47–100.** The abstract starts with GPU arithmetic and the WebGPU restriction; the introduction spends five paragraphs on background before presenting the actual question.
+- **Project history interrupts the scientific argument — L306–312, L568–577.** Campaigns “following a miss,” implementation chronology, and the earlier public validation note create a progress-report structure.
+- **Several phrases are defensive or confessional — L229–231, L565–566, L664–669.** Examples include the unimplemented estimator explanation, the morphology comparison’s protocol disclaimer, and “What the data do establish is narrower.”
+- **Target and input anisotropy notation is occasionally mixed — L34–36, L491–499, L715–719.** After calibration, \(\varepsilon_4\) and \(\varepsilon_{\mathrm{KR}}\) are different quantities.
+- **Some implementation details needed for reproduction are missing — L119, L171–173.** Explain the treatment of vanishing gradients when computing normals and whether clipping activates materially in the reported runs.
+- **The reference comparison is unnecessarily difficult to reconstruct — L507–518.** Table 5 gives percentage differences without displaying the actual KR96 reference values.
+- **Small typography and split captions weaken presentation — L314–339 and the figure/table locations discussed below.**
+
+## 5. Actionable fixes for the major weaknesses
+
+| Issue | Fix possible without new simulations |
+|---|---|
+| **M1: kinetic correction** | Add an appendix deriving the coefficient and documenting the existing planar-front setup. Include representative absolute corrected and uncorrected \(\beta_s\), grid spacings, normals, sampled speeds, extrapolation procedure, and observed convergence orders. State the unsuccessful production-spacing validation neutrally in Limitations. |
+| **M2: equilibrium calibration** | Add the existing equilibration protocol, feedback and volume equations, stopping tolerances, support-fit procedure, uncertainty propagation, and effective-\(d_0\) extraction. An appendix or supplementary methods section is sufficient. |
+| **M3: interpretation** | Qualify linear velocity dependence by the tested range. Identify the extrapolation as being at fixed \(\Delta x/W_0=0.8\). Replace the acceptance-rule statement with: “The unresolved grid and width dependence prevents identification of the converged value relative to the two references.” Replace graphical-abstract “≤18%” with the reported fit-dependent range. |
+| **M4: sensitivity inventory** | State the nominal-\(d_0\) normalization near the first results. Add the effective-\(d_0\) sensitivity to Figure 6 or its accompanying discussion, and explain how the synthetic estimator bias relates to \(u_\sigma\). Retain the current table values and avoid counting overlapping effects as independent errors. |
+
+**New runs are required** to establish negligible kinetics at the production spacing, demonstrate continuum convergence, or replace the borrowed sampling correction with a direct measurement. Those stronger results are not necessary for a clearly framed audit of the present discrete solver.
+
+## 6. Internal consistency
+
+The numerical audit against the ledger found the principal numerical claims and Tables 2–5 consistent within their stated rounding.
+
+The following discrepancies or definition mismatches need correction:
+
+| Location | Finding |
+|---|---|
+| **L91–93 versus L257–259** | “Every checkpoint was re-measured” overstates the replay’s independence. It re-fits stored crossing heights; it does not independently recover those crossings from fields. Say that tip fits and window kinematics were independently recomputed from archived crossings. |
+| **L664–667 versus Table 5** | The statement about the 10% rule is logically incorrect. At \(\varepsilon_{\mathrm{KR}}=0.0123\), the \(\sigma^*\) budgets are **7.2% against phase-field** and **15.9% against solvability**. |
+| **L693–695 versus equilibrium ledger** | “1.25%” and “0.7%” are not universal deficits. Across the supplied equilibrium measurements, the deficits are approximately **1.20–1.32%** at spacing 0.8 and **0.72–0.77%** at 0.6. Identify a representative case or give ranges. |
+| **L560–565 versus morphology ledger** | The three common depths are the selected comparison range, not the full available coverage of both high-anisotropy patches. Explicitly say the comparison fits use \(0.75\rho,\rho,1.25\rho\). |
+| **L34–36, L491–499, L715–719** | Use \(\varepsilon_{\mathrm{KR}}\) for calibrated target strengths, retaining \(\varepsilon_4\) for actual inputs. |
+| **Graphical abstract versus L435–438** | “≤18%” converts a fit-dependent extrapolation range into an unsupported bound. |
+
+Important apparent differences are **not contradictions**: the measured and sampling-corrected central-anisotropy errors (−3.8% and −4.7%); the anisotropy shifts (6.4% measured, about 5.4% corrected); the raw-input grid change (−3.2%) versus the estimated matched-anisotropy change (about −5.4%); the morphology common-range fits; and the precision effects, portability result, extrapolations, memory figures, and timings, which match the ledger. The highlights agree with the manuscript and ledger. The supplied ledger does not contain the planar-front cases, synthetic metrology controls, or raw transient series, so those tests could not be independently reconstructed from this review package.
+
+## 7. Readability and narrative
+
+- **L233–246:** The uncertainty and drift definitions are too dense for a single paragraph. Separate checkpoint errors, window estimates, propagated quantities, drift, and validity gates. Preserve the maxima and overlapping-window definitions.
+- **L494–499:** “Which the measured \(\sigma^*\) exceeds” has an unclear antecedent. State explicitly that measured \(\sigma^*\) exceeds the predicted value by 0.67%. Identify which grids correspond to the +1.2% and +0.23% residuals.
+- **L199–208:** The scaling targets equal domain sizes in **reference-based** diffusion lengths. Calling them simply “the same size in diffusion lengths” sounds exact despite changes in measured velocity.
+- **L556–566:** Define the azimuthal angle \(\varphi\) explicitly. A compact morphology table would make the multiple exponents, amplitudes, spacings, and reference values easier to follow.
+- **L711–714:** “In the paired raw/calibrated runs” would clarify the scope of the reported 5–8% shift.
+
+For the opening, lead with the problem of separating arithmetic error from anisotropy and discretization error, then the missing controlled comparison, the paired precision test, and its strongest result. Move the WGSL type restriction after that scientific motivation. For the narrative, retain the raw-input experiments; cut the earlier-public-note sentence at L576–577 and compress implementation chronology at L306–312. Replace confessional wording with factual method descriptions. There is **no pervasive stacked hedging**, and the conclusion does **not** end on a new self-negation.
+
+## 8. Missing references
+
+No clearly essential missing citation is established from the permitted local material. The more pressing need is a derivation and supporting documentation for the manuscript’s own kinetic correction.
+
+## 9. Visual review
+
+The PDF is orderly, double spaced, and continuously line numbered. Equations and symbols render cleanly. Figure style is consistent, but ordinary legend text is approximately **7.5 pt**, with some mathematical subscripts approximately **5.25–5.95 pt**. Fig. 1: increase legend and contour-label sizes; caption splits across pp. 13–14. Fig. 2: late-time markers overlap; ±1% band faint. Fig. 3: enlarge legends and strengthen the pale extrapolation lines. Fig. 4: embedded at only about 3.4 in wide; enlarge it. Fig. 5: consider adding the sampling-corrected estimate with a distinct symbol; caption splits across pp. 21–22. Fig. 6: stagger the 9%/10% threshold labels and incorporate the normalization issue; caption splits across pp. 23–24. Graphical abstract: text small at native size; replace “≤18%” with the fit-dependent range; use a distinct refined-grid marker. Tables 1 and 5 are dense; Table 5 needs clearer separation of \(P\) and \(\sigma^*\) errors and budgets and should include the KR96 reference values; its caption splits across pp. 19–20.
+
+## 10. Verdict: **Almost**
+
+The central arithmetic result is supported and publishable. Before submission, complete the correction and calibration methods, repair the convergence/acceptance distinction, expose the known systematic effects, and improve figure typography and caption placement. These revisions can preserve the paper’s supported claims and all unfavorable results without requiring new simulations.
+
+</details>
+
+(Sections 6, 7 and 9 of this raw review are reproduced in full in substance; the reviewer's long per-figure table
+and internal file-citation markers are condensed to plain text. Nothing was reworded in its findings.)
+
+### Round 2 layout check (summary)
+
+36 pages viewed; figure text measured (7.5 pt ticks/legends, 5.25 pt sub/superscripts; all figures placed 1:1).
+MAJOR: Eq. (1) ran 14 pt into the right margin with "(1)" touching it; graphical abstract text 4.1-7.0 pt, too
+small at 13 x 5 cm, and its legend ("Delta x/W0 = 0.8") contradicted its annotation (0.6) for the same marker;
+Table 1 bottom rule touched the "3. Results" heading; Table 5 headers broke mid-ratio; Fig. 5(a) cluster at 0.0265
+unreadable on a log axis. MINOR: captions split across pages (Figs 1, 5, 6; Table 5); Table 5 cited before Table 1;
+inline math broken across lines; Fig. 6 range labels with hyphens; Table 1 vs Table 4 decimals; "float64-float32"
+hyphen; bold "Table N." vs plain "Fig. N."; Elsevier subsection numbers "2.1."; reference colon capitalization,
+[34] repeated venue.
+
+### Fixes implemented (Round 2)
+
+Methods and evidence
+1. M1: new Appendix A derives Eq. (4) (static profile A.1, projected kinetic coefficient A.2, coefficient A.3;
+   algebra re-checked: a1*a2 = 47*sqrt(2)/120, 1/20 + 331/3948 = 1321/9870), describes the 99 cases (72 profiles
+   + 27 controls) and gives Table A.1 of absolute zero-speed residuals for all three normals and spacings, with the
+   fit-model sensitivity that leaves the sign of the finest residual undetermined (source:
+   scripts/research/quant3d-lattice-kinetic.md).
+2. M2: new Appendix B gives the equilibrium protocol (box sizes, seed, mirror faces, no heat equation, volume
+   feedback every 4 tau0 with gain 0.75 and 0.002 clamp, horizons and cadence, support-fit windows and error,
+   epsilon_eff uncertainty, acceptance tolerances) and the effective-d0 extraction (Gibbs-Thomson at the held
+   temperature), from scripts/verify-quant3d-wulff.mjs, the q3d equilibrium matrix and the Wulff analysis code.
+3. M3: abstract and conclusions qualify the width extrapolation "at fixed Delta x/W0"; Section 4.3 now says the
+   10% budget separates the references at 0.0123 but the unresolved grid and width dependence prevents
+   identifying the converged value; graphical abstract shows the 6.9-18% range, not "<=18%".
+4. M4: Section 3 states the nominal-d0 normalization and the 1.2-1.3% (0.7-0.8%) effective-d0 deficit;
+   Section 2.4 says the 0.8% estimator bias is systematic and not in u_sigma; Section 4.1 discusses both offsets
+   and their bearing on the 0.6% agreement at 0.0123; Fig. 6 gains both entries (ledger d0Deficit and
+   metrologyBias).
+
+Text
+5. Abstract opens on the separation problem; introduction states it at the end of paragraph 1; "re-measured" ->
+   "tip fits recomputed from the archived crossings"; Section 2.7 chronology compressed; earlier-public-note
+   sentence removed; "we did not reimplement" and the morphology protocol disclaimer replaced by factual wording;
+   prediction sentences in 3.3 clarified with the grids named; "diffusion lengths based on KR96's solvability
+   velocities"; phi defined and the morphology formula displayed; "in the paired raw and calibrated runs";
+   eps_KR used for calibrated targets in 3.3 and the conclusions; vanishing-gradient branch of the flux pass
+   stated; Eq. (1) rewritten with the anisotropic flux A named so it fits the line.
+
+Tables and figures
+6. Table 5 regenerated from the ledger (scripts/tables.py -> data/table5.md): two rows per run (PF, solv.) with
+   the KR96 reference values, separate e_P, e_sigma, B_P, B_sigma columns, short headers that do not wrap.
+   Table 1 input decimals match Table 4. Table cited in numerical order again (worked example cites Section 3.4).
+7. Fig. 5 redrawn as sigma*/sigma*_PF and P/P_PF (the 0.0265 gaps are now readable), distinct filled/open marker
+   per series, sampling-corrected estimate added. Fig. 4 enlarged (5.0 in) with the legend beside it. Fig. 2
+   markers thinned and the +-1% band darkened. Fig. 3 extrapolations stronger, panel letters spaced. Fig. 1
+   contour labels on white boxes, upright "tip" subscripts. Fig. 6: en-dash ranges, staggered threshold labels.
+   All figure text raised to 8-9 pt (sub/superscripts about 5.6 pt). Graphical abstract redesigned as one panel
+   with 8-9 pt text. (Arial was tried for figure text and rejected: its math placement misaligned superscripts;
+   DejaVu Sans kept.)
+8. Build: captions kept together and with their floats; space after a table now also when a heading's bookmark
+   follows it; bold "Fig. N."; Elsevier subsection numbers "2.1."; reference colon capitalization made consistent;
+   [34] cited as Computing in Cardiology 52.

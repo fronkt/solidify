@@ -225,6 +225,15 @@ held111 = {f"dx{dx}": {"maxAbsResidual": max(abs(e["heldOut111Residual"]) for e 
                        "minAbsFraction": min(abs(e["heldOut111Fraction"]) for e in eq if e["dx"] == dx),
                        "allNegative": all(e["heldOut111Residual"] < 0 for e in eq if e["dx"] == dx), "n": sum(e["dx"] == dx for e in eq)}
            for dx in (0.8, 0.6)}
+# effective capillary length of the equilibrium shapes (Gibbs-Thomson at the held temperature) vs nominal a1 W0/lambda
+d0deficit = {f"dx{dx}": {"min": min(1 - e["d0Effective"] / e["d0Nominal"] for e in eq if e["dx"] == dx),
+                         "max": max(1 - e["d0Effective"] / e["d0Nominal"] for e in eq if e["dx"] == dx)}
+             for dx in (0.8, 0.6)}
+d0deficit["cal0171_dx08_R20"] = next(1 - e["d0Effective"] / e["d0Nominal"] for e in eq
+                                     if e["dx"] == 0.8 and e["R"] == 20 and abs(e["epsRaw"] - 0.017612992093723547) < 1e-9)
+# synthetic-surface bias of the tip-radius estimator near the measured apex profile
+# (scripts/research/quant3d-width-ladder.md; not in u_sigma, which is computed from fit spreads)
+metrology_bias = {"rho": 0.004, "sigmaStar": 0.008, "source": "scripts/research/quant3d-width-ladder.md"}
 
 # ---- headline comparisons ----
 cal = {"0.0123": A[("q3d-s2", "e123cal")], "0.0171": A[("q3d-s1", "e171cal")],
@@ -366,7 +375,8 @@ ledger = {
     "gridAtMatchedAnisotropy": grid_matched,
     "arms": arms, "controls28": controls28, "controls40": controls40, "controls265": controls265,
     "widthLadder": ladder, "widthFits": fits, "precision": precision, "portability": portability,
-    "equilibrium": eq, "heldOut111": held111, "calibratedRows": cal, "definitionEffect": definition, "predictionMiss": prediction_miss,
+    "equilibrium": eq, "heldOut111": held111, "d0Deficit": d0deficit, "metrologyBias": metrology_bias,
+    "calibratedRows": cal, "definitionEffect": definition, "predictionMiss": prediction_miss,
 }
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:

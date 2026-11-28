@@ -75,6 +75,8 @@ for t in d.tables:
                 b = OxmlElement("w:tcBorders"); tcPr.append(b)
             border(b, tag, 8)
     nxt = t._tbl.getnext()
+    while nxt is not None and nxt.tag in (qn("w:bookmarkStart"), qn("w:bookmarkEnd")):  # a heading's bookmark
+        nxt = nxt.getnext()
     if nxt is not None and nxt.tag == qn("w:p"):
         ppr = nxt.find(qn("w:pPr"))
         if ppr is None:
@@ -108,11 +110,13 @@ for p in d.paragraphs:
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.keep_with_next = True
         p.paragraph_format.first_line_indent = None
-    if re.match(r"^Table \d+\.", text):
+    if re.match(r"^Table [A-Z]?\.?\d+\.", text):
         p.paragraph_format.keep_with_next = True
+        p.paragraph_format.keep_together = True
         p.paragraph_format.space_before = Pt(12)
     if p.style.name == "Image Caption" or fig_caption.match(text):
         p.paragraph_format.space_after = Pt(12)
+        p.paragraph_format.keep_together = True
 
 for name in ("Image Caption", "Caption"):
     if name in [s.name for s in d.styles]:

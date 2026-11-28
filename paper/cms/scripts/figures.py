@@ -25,8 +25,8 @@ L = json.load(open(os.path.join(DATA, "ledger.json"), encoding="utf-8"))
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, INK2, GRID = "#191919", "#666666", "#d9d9d9"
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 8.5, "axes.labelsize": 8.5, "axes.titlesize": 8.5,
-    "legend.fontsize": 7.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
+    "font.family": "DejaVu Sans", "font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9,
+    "legend.fontsize": 8, "xtick.labelsize": 8, "ytick.labelsize": 8,
     "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
     "xtick.labelcolor": INK, "ytick.labelcolor": INK,
     "text.color": INK, "axes.linewidth": 0.6, "lines.linewidth": 1.2, "lines.markersize": 5,
@@ -46,8 +46,8 @@ def arm(session, name):
     return next(a for a in L["arms"] if a["session"] == session and a["name"] == name)
 
 
-def tag(ax, s):
-    ax.text(-0.16, 1.02, s, transform=ax.transAxes, fontweight="bold", fontsize=10, va="bottom")
+def tag(ax, s, x=-0.16):
+    ax.text(x, 1.02, s, transform=ax.transAxes, fontweight="bold", fontsize=10, va="bottom")
 
 
 # ---------------------------------------------------------------- Fig 1: tip shape
@@ -68,7 +68,8 @@ fig, (a1, a2) = plt.subplots(1, 2, figsize=(TWO, 2.9), gridspec_kw={"width_ratio
 X, Y, D, rho171 = tip_patch("e171cal-000315690.json")
 lev = np.arange(0.25, 2.01, 0.25)
 cs = a1.contour(X, Y, D, levels=lev, colors=BLUE, linewidths=1.0)
-a1.clabel(cs, levels=lev[1::2], fmt="%.2f", fontsize=7, inline_spacing=2)
+for t in a1.clabel(cs, levels=lev[1::2], fmt="%.2f", fontsize=7.5, inline_spacing=2):
+    t.set_bbox(dict(fc="white", ec="none", pad=0.4)); t.set_zorder(5)
 th = np.linspace(0, math.pi / 2, 200)
 for d in lev:  # paraboloid of the same tip radius: depth = r^2 / 2
     r = math.sqrt(2 * d)
@@ -78,7 +79,7 @@ a1.set_xlim(0, X.max()); a1.set_ylim(0, Y.max()); a1.set_aspect("equal")
 a1.set_xlabel(r"$x/\rho$  [100]"); a1.set_ylabel(r"$y/\rho$  [010]")
 a1.grid(False)
 a1.text(0.12, 0.28, "[110]", color=INK2, fontsize=7.5, rotation=45)
-a1.set_title(r"depth $(z_{tip}-z)/\rho$, $\varepsilon_\mathrm{KR}=0.0171$", loc="left")
+a1.set_title(r"depth $(z_\mathrm{tip}-z)/\rho$, $\varepsilon_\mathrm{KR}=0.0171$", loc="left")
 tag(a1, "(a)")
 
 handles = []
@@ -96,7 +97,7 @@ handles += [plt.Line2D([], [], color=INK2, lw=1.4, label="along [100]"),
             plt.Line2D([], [], color=INK2, lw=1.4, ls=(0, (4, 2)), label="along [110]"),
             plt.Line2D([], [], color=INK, lw=0.8, ls=":", label=r"paraboloid $r^2/2\rho^2$")]
 a2.set_xlim(0, 2.8); a2.set_ylim(0, 3.0)
-a2.set_xlabel(r"distance from axis $r/\rho$"); a2.set_ylabel(r"depth below tip $(z_{tip}-z)/\rho$")
+a2.set_xlabel(r"distance from axis $r/\rho$"); a2.set_ylabel(r"depth below tip $(z_\mathrm{tip}-z)/\rho$")
 a2.legend(handles=handles, loc="upper left", handlelength=2.6, frameon=True, facecolor="white", edgecolor="none",
           framealpha=1)
 a2.set_title("profiles along [100] and [110]", loc="left")
@@ -121,10 +122,10 @@ for fname, name, col, lab, ref in (
          r"$\varepsilon_\mathrm{KR}=0.0265$ ($\Delta x/W_0=0.6$)", ("^", "-."))):
     t, sg, P, term = series(fname, name)
     mk, ls = ref
-    b1.plot(t, sg / term["sigma"], color=col, marker=mk, ms=3, lw=1.0, ls=ls, label=lab)
-    b2.plot(t, P / term["P"], color=col, marker=mk, ms=3, lw=1.0, ls=ls, label=lab)
+    b1.plot(t, sg / term["sigma"], color=col, marker=mk, ms=3.5, markevery=2, lw=1.0, ls=ls, label=lab)
+    b2.plot(t, P / term["P"], color=col, marker=mk, ms=3.5, markevery=2, lw=1.0, ls=ls, label=lab)
 for ax, q in ((b1, r"$\sigma^*(t)/\sigma^*_{\rm terminal}$"), (b2, r"$P(t)/P_{\rm terminal}$")):
-    ax.axhspan(0.99, 1.01, color=GRID, alpha=0.5, lw=0)
+    ax.axhspan(0.99, 1.01, color="#c4c4c4", alpha=0.9, lw=0)
     ax.set_xlabel(r"time $t\,V^2/D$"); ax.set_ylabel(q)
 b1.set_ylim(0.35, 1.2); b2.set_ylim(0.88, 2.1)
 b1.legend(loc="lower right"); tag(b1, "(a)"); tag(b2, "(b)")
@@ -148,7 +149,7 @@ for ax, (q, lab, pf, sv) in zip(axs, specs):
         f = lambda x: sum(ci * x ** pi for ci, pi in zip(c, pw))  # noqa: E731
         inside = ll >= lam.min()
         ax.plot(ll[inside], f(ll[inside]), color=BLUE, lw=1.0, ls=ls, label=flab)
-        ax.plot(ll[~inside], f(ll[~inside]), color=BLUE, lw=0.8, ls=ls, alpha=0.45)
+        ax.plot(ll[~inside], f(ll[~inside]), color=BLUE, lw=0.9, ls=ls, alpha=0.6)
     cal = arm("q3d-s1", "e171cal")
     ax.plot([2.8], [cal[q]], "D", color=ORANGE, ms=4.5, label=r"calibrated ($\varepsilon_\mathrm{KR}=0.0171$)", zorder=4)
     ax.axhline(pf, color=INK, lw=0.8, ls="-."); ax.axhline(sv, color=INK2, lw=0.8, ls=":")
@@ -158,12 +159,12 @@ h += [plt.Line2D([], [], color=INK, lw=0.8, ls="-."), plt.Line2D([], [], color=I
 lb += ["KR96 phase field", "KR96 solvability"]
 fig.legend(h, lb, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.0), handlelength=2.6, columnspacing=1.6)
 for ax, s in zip(axs, "abc"):
-    tag(ax, f"({s})")
-fig.tight_layout(rect=(0, 0.17, 1, 1))
+    tag(ax, f"({s})", x=-0.3)
+fig.tight_layout(rect=(0, 0.15, 1, 1))
 save(fig, "fig3_width_ladder")
 
 # ---------------------------------------------------------------- Fig 4: effective anisotropy
-fig, ax = plt.subplots(figsize=(ONE, 2.95))
+fig, ax = plt.subplots(figsize=(5.0, 2.7))
 groups = ((0.8, 20, BLUE, "o", r"$\Delta x/W_0=0.8$, $R=20W_0$"), (0.6, 20, AQUA, "s", r"$\Delta x/W_0=0.6$, $R=20W_0$"),
           (0.8, 30, ORANGE, "^", r"$\Delta x/W_0=0.8$, $R=30W_0$"))
 for dx, R, col, mk, lab in groups:
@@ -173,11 +174,11 @@ for dx, R, col, mk, lab in groups:
 ax.set_xlabel(r"input (raw) $\varepsilon_4$"); ax.set_ylabel(r"$\varepsilon_{\rm eff}/\varepsilon_4$ (equilibrium shape)")
 ax.set_ylim(0.955, 0.99)
 ax.set_xticks([0.0123, 0.0171, 0.0265]); ax.set_xticklabels(["0.0123", "0.0171", "0.0265"])
-fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=1, bbox_to_anchor=(0.55, 0.0))
-fig.tight_layout(rect=(0, 0.19, 1, 1))
+fig.legend(*ax.get_legend_handles_labels(), loc="center left", bbox_to_anchor=(0.62, 0.55))
+fig.tight_layout(rect=(0, 0, 0.63, 1))
 save(fig, "fig4_effective_anisotropy")
 
-# ---------------------------------------------------------------- Fig 5: KR96 comparison
+# ---------------------------------------------------------------- Fig 5: KR96 comparison, relative to the PF value
 def eff_of(raw, dx):
     m = [e for e in L["equilibrium"] if e["R"] == 20 and e["dx"] == dx and abs(e["epsRaw"] / raw - 1) < 1e-6]
     assert len(m) >= 1, (raw, dx)
@@ -186,35 +187,43 @@ def eff_of(raw, dx):
 
 ours = {
     "raw": [("q3c-A", "w28", 0.8), ("q3d-s1", "e265base", 0.8)],
+    "raw06": [("q3c-B", "dx", 0.6), ("q3d-s1", "e265dx", 0.6)],
     "cal08": [("q3d-s2", "e123cal", 0.8), ("q3d-s1", "e171cal", 0.8), ("q3d-s2", "e265cal", 0.8)],
     "cal06": [("q3d-s3", "e265cal06", 0.6)],
-    "raw06": [("q3c-B", "dx", 0.6), ("q3d-s1", "e265dx", 0.6)],
 }
-style = {"raw": (BLUE, "^", r"raw $\varepsilon_4$, $\Delta x/W_0=0.8$"), "raw06": (BLUE, "v", r"raw $\varepsilon_4$, $\Delta x/W_0=0.6$"),
-         "cal08": (ORANGE, "D", r"calibrated, $\Delta x/W_0=0.8$"), "cal06": (AQUA, "p", r"calibrated, $\Delta x/W_0=0.6$")}
-fig, (c1, c2) = plt.subplots(1, 2, figsize=(TWO, 3.2))
+row_of = {("q3c-A", "w28"): "0.0171", ("q3c-B", "dx"): "0.0171", ("q3d-s1", "e265base"): "0.0265",
+          ("q3d-s1", "e265dx"): "0.0265", ("q3d-s2", "e123cal"): "0.0123", ("q3d-s1", "e171cal"): "0.0171",
+          ("q3d-s2", "e265cal"): "0.0265", ("q3d-s3", "e265cal06"): "0.0265"}
+style = {"raw": (BLUE, "^", "white", r"raw $\varepsilon_4$, $\Delta x/W_0=0.8$"),
+         "raw06": (BLUE, "v", "white", r"raw $\varepsilon_4$, $\Delta x/W_0=0.6$"),
+         "cal08": (ORANGE, "D", ORANGE, r"calibrated, $\Delta x/W_0=0.8$"),
+         "cal06": (AQUA, "p", AQUA, r"calibrated, $\Delta x/W_0=0.6$")}
+fig, (c1, c2) = plt.subplots(1, 2, figsize=(TWO, 3.4))
 rows = sorted(float(k) for k in L["kr96"])
-for ax, q, pfk, svk, lab in ((c1, "sigmaStar", "pfSigma", "solvSigma", r"$\sigma^*$"), (c2, "P", "pfP", "solvP", r"$P$")):
-    ax.plot(rows, [L["kr96"][str(r)][pfk] for r in rows], color=INK, marker="s", mfc="white", ms=5, lw=0.9, ls="-.",
-            label="KR96 phase field")
-    ax.plot(rows, [L["kr96"][str(r)][svk] for r in rows], color=INK2, marker="o", mfc="white", ms=5, lw=0.9, ls=":",
-            label="KR96 solvability")
+for ax, q, pfk, svk, lab in ((c1, "sigmaStar", "pfSigma", "solvSigma", r"$\sigma^*/\sigma^*_\mathrm{PF}$"),
+                             (c2, "P", "pfP", "solvP", r"$P/P_\mathrm{PF}$")):
+    ax.axhline(1.0, color=INK, lw=0.9, ls="-.", label="KR96 phase field (PF)")
+    ax.plot(rows, [L["kr96"][str(r)][svk] / L["kr96"][str(r)][pfk] for r in rows], color=INK2, marker="o",
+            mfc="white", ms=5, lw=0.9, ls=":", label="KR96 solvability")
     for key in ("raw", "raw06", "cal08", "cal06"):
-        col, mk, slab = style[key]
+        col, mk, fc, slab = style[key]
         xs, ys, es = [], [], []
         for sess, name, dx in ours[key]:
             a = arm(sess, name)
-            xs.append(eff_of(a["epsRaw"], dx)); ys.append(a[q]); es.append(a["uS" if q == "sigmaStar" else "uP"] * a[q])
-        ax.errorbar(xs, ys, yerr=es, color=col, marker=mk, ls="none", ms=4.5, capsize=0, lw=0.8,
-                    mfc=col if key.startswith("cal") else "white", label=slab)
-    ax.set_xscale("log"); ax.set_xlabel(r"effective anisotropy $\varepsilon_{\rm eff}$ (KR96 definition)")
+            ref = L["kr96"][row_of[(sess, name)]][pfk]
+            xs.append(eff_of(a["epsRaw"], dx)); ys.append(a[q] / ref)
+            es.append(a["uS" if q == "sigmaStar" else "uP"] * a[q] / ref)
+        ax.errorbar(xs, ys, yerr=es, color=col, marker=mk, mfc=fc, ls="none", ms=5.5 if mk == "p" else 5, capsize=0,
+                    lw=0.8, label=slab)
+    ax.plot([eff_of(arm("q3d-s1", "e171cal")["epsRaw"], 0.8)],
+            [L["e171calSamplingCorrected"][q] / L["kr96"]["0.0171"][pfk]], "D", color=ORANGE, mfc="white", ms=5,
+            mew=1.0, label="calibrated, sampling-corrected (est.)")
+    ax.set_xscale("log"); ax.set_xlabel(r"effective anisotropy $\varepsilon_\mathrm{eff}$")
     ax.set_xticks([0.0123, 0.0171, 0.0265]); ax.set_xticklabels(["0.0123", "0.0171", "0.0265"]); ax.minorticks_off()
-    ax.set_title(lab, loc="left")
-c1.set_yscale("log"); c1.minorticks_off()
-c1.set_yticks([0.03, 0.05, 0.1, 0.15]); c1.set_yticklabels(["0.03", "0.05", "0.10", "0.15"])
-fig.legend(*c1.get_legend_handles_labels(), loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.0), columnspacing=1.6)
+    ax.set_ylabel(lab)
+fig.legend(*c1.get_legend_handles_labels(), loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.0), columnspacing=1.4)
 tag(c1, "(a)"); tag(c2, "(b)")
-fig.tight_layout(rect=(0, 0.15, 1, 1))
+fig.tight_layout(rect=(0, 0.2, 1, 1))
 save(fig, "fig5_kr96_rows")
 
 # ---------------------------------------------------------------- Fig 6: error budget at eps4 0.0171
@@ -222,82 +231,77 @@ c28 = L["controls28"]; fw = L["widthFits"]["sigmaStar"]; corr = L["e171calSampli
 gm = L["gridAtMatchedAnisotropy"]
 items = [
     ("fp64 vs fp32 arithmetic", abs(L["precision"]["w28"]["fp64_vs_fp32"]["sigmaStar"]), None),
-    ("GPU vendor (Arc 140V vs L40S, $\\lambda=4$)", abs(L["portability"]["arc140v_vs_l40s_w40anchor"]["sigmaStar"]), None),
+    ("GPU vendor (Arc 140V vs L40S, $\\lambda = 4$)", abs(L["portability"]["arc140v_vs_l40s_w40anchor"]["sigmaStar"]), None),
     ("domain +11%", abs(c28["domain"]["sigmaStar"]), None),
     ("time step halved", abs(c28["dt"]["sigmaStar"]), None),
+    ("radius estimator bias (synthetic test)", L["metrologyBias"]["sigmaStar"], None),
     ("sub-cell sampling bias (estimate)", abs((1 + corr["rhoBias"]) ** 2 - 1), None),
+    ("capillary length, effective vs nominal $d_0$", L["d0Deficit"]["cal0171_dx08_R20"], None),
     ("width $\\lambda$ 2.8$\\to$2.52", abs(c28["width"]["sigmaStar"]), None),
     ("grid $\\Delta x$ 0.8$\\to$0.6, fixed input", abs(c28["dx"]["sigmaStar"]), None),
-    ("grid $\\Delta x$ 0.8$\\to$0.6, matched $\\varepsilon_\\mathrm{eff}$ ($\\varepsilon_4$=0.0265)",
+    ("grid $\\Delta x$ 0.8$\\to$0.6, matched $\\varepsilon_\\mathrm{eff}$ ($\\varepsilon_4 = 0.0265$)",
      abs(gm["measured_0265_cal06_vs_cal"]), None),
     ("anisotropy definition (raw vs $\\varepsilon_\\mathrm{eff}$)", abs(corr["definitionEffectCorrected"]),
      abs(L["definitionEffect"]["0.0171_e171cal_vs_w28"]["sigmaStar"])),
-    ("width extrapolation $W_0\\to0$ from $\\lambda=2.8$",
+    ("width extrapolation $W_0\\to0$ from $\\lambda = 2.8$",
      abs(fw["quadratic"]["interceptVsFitAt28"]), abs(fw["linear"]["interceptVsFitAt28"])),
 ]
-fig, ax = plt.subplots(figsize=(TWO, 3.6))
+fig, ax = plt.subplots(figsize=(TWO, 4.2))
 yy = np.arange(len(items))[::-1]
 floor = 1e-4
-VAL = dict(transform=ax.get_yaxis_transform(), clip_on=False, va="center", ha="left", fontsize=7.5, color=INK)
+VAL = dict(transform=ax.get_yaxis_transform(), clip_on=False, va="center", ha="left", fontsize=8, color=INK)
 for y, (lab, v, v2) in zip(yy, items):
     v = max(v * 100, floor)
     if v2 is None:
         ax.barh(y, v - floor, left=floor, height=0.55, color=BLUE)
-        ax.text(1.02, y, ("< 0.0001%" if v <= floor else f"{v:.2g}%"), **VAL)  # value column right of the frame
+        ax.text(1.02, y, ("<0.0001%" if v <= floor else f"{v:.2g}%"), **VAL)  # value column right of the frame
     else:
         ax.barh(y, v2 * 100 - v, left=v, height=0.55, color="white", edgecolor=BLUE, hatch="////", lw=0.8)
         ax.barh(y, v - floor, left=floor, height=0.55, color=BLUE, alpha=0.35)
-        ax.text(1.02, y, f"{v:.2g}-{v2 * 100:.2g}%", **VAL)
+        ax.text(1.02, y, f"{v:.2g}–{v2 * 100:.2g}%", **VAL)
 sep = (L["kr96"]["0.0171"]["pfSigma"] / L["kr96"]["0.0171"]["solvSigma"] - 1) * 100
-ax.axvline(sep, color=INK2, lw=0.8, ls=":")
+ax.axvline(sep, color=INK2, lw=1.0, ls=":")
 ax.text(sep * 0.92, 1.01, "KR96 PF vs solvability (%.1f%%)" % sep, transform=ax.get_xaxis_transform(), ha="right",
-        va="bottom", fontsize=7, color=INK2)
-ax.axvline(10, color=INK, lw=0.8, ls="-.")
-ax.text(10 * 1.08, 1.01, "10% budget", transform=ax.get_xaxis_transform(), ha="left", va="bottom", fontsize=7,
+        va="bottom", fontsize=7.5, color=INK2)
+ax.axvline(10, color=INK, lw=1.0, ls="-.")
+ax.text(10 * 1.08, 1.06, "10% budget", transform=ax.get_xaxis_transform(), ha="left", va="bottom", fontsize=7.5,
         color=INK, clip_on=False)
-ax.set_yticks(yy); ax.set_yticklabels([i[0] for i in items], fontsize=7.5)
+ax.set_yticks(yy); ax.set_yticklabels([i[0] for i in items], fontsize=8)
 ax.set_ylim(-0.6, len(items) - 0.4)
 ax.set_xscale("log"); ax.set_xlim(floor, 40); ax.set_xlabel(r"$|\Delta\sigma^*|/\sigma^*$ (%)")
 ax.grid(axis="y", visible=False)
 fig.tight_layout()
 save(fig, "fig6_error_budget")
-# ---------------------------------------------------------------- Graphical abstract (13 x 5 cm)
-fig, (g1, g2) = plt.subplots(1, 2, figsize=(13 / 2.54, 5 / 2.54), gridspec_kw={"width_ratios": [1, 1.05]})
-rows = sorted(float(k) for k in L["kr96"])
-g1.plot(rows, [L["kr96"][str(r)]["pfSigma"] for r in rows], color=INK, marker="s", mfc="white", ms=4, lw=0.8, ls="-.",
-        label="KR96 phase field")
-g1.plot(rows, [L["kr96"][str(r)]["solvSigma"] for r in rows], color=INK2, marker="o", mfc="white", ms=4, lw=0.8, ls=":",
-        label="KR96 solvability")
-for sess, name, dx in (("q3d-s2", "e123cal", 0.8), ("q3d-s1", "e171cal", 0.8), ("q3d-s3", "e265cal06", 0.6)):
-    a = arm(sess, name)
-    x, y = eff_of(a["epsRaw"], dx), a["sigmaStar"]
-    g1.errorbar([x], [y], yerr=[a["uS"] * y], color=ORANGE, marker="D", ms=4.5, ls="none", lw=0.8)
-    if dx != 0.8:
-        g1.annotate(r"$\Delta x/W_0=%.1f$" % dx, (x, y), xytext=(0.97, 0.3), textcoords="axes fraction", ha="right",
-                    va="center", fontsize=5.8, color=INK2, arrowprops=dict(arrowstyle="-", lw=0.5, color=INK2))
-g1.plot([], [], "D", color=ORANGE, ms=4.5, label=r"this work, $\Delta x/W_0=0.8$")
-g1.set_xscale("log"); g1.set_yscale("log"); g1.minorticks_off()
-g1.set_xticks([0.0123, 0.0171, 0.0265]); g1.set_xticklabels(["0.0123", "0.0171", "0.0265"], fontsize=6.5)
-g1.set_yticks([0.03, 0.06, 0.12]); g1.set_yticklabels(["0.03", "0.06", "0.12"], fontsize=6.5)
-g1.set_xlabel(r"anisotropy $\varepsilon_\mathrm{eff}$", fontsize=7); g1.set_ylabel(r"tip selection $\sigma^*$", fontsize=7)
-g1.legend(fontsize=5.8, loc="upper left", handlelength=1.8, borderaxespad=0.3, labelspacing=0.3)
-ga_items = [("fp64 vs fp32", abs(L["precision"]["w28"]["fp64_vs_fp32"]["sigmaStar"])),
-            ("time step", abs(c28["dt"]["sigmaStar"])),
-            ("interface width", abs(c28["width"]["sigmaStar"])),
-            ("grid (matched, 0.0265)", abs(gm["measured_0265_cal06_vs_cal"])),
-            ("anisotropy definition", abs(corr["definitionEffectCorrected"])),
-            ("width extrapolation", abs(fw["linear"]["interceptVsFitAt28"]))]
-yy = np.arange(len(ga_items))[::-1]
-g2.barh(yy, [v * 100 for _, v in ga_items], height=0.55, color=BLUE)
-for y, (lab, v) in zip(yy, ga_items):
-    g2.text(v * 100 * 1.2, y, ("≤" if lab == "width extrapolation" else "") + f"{v * 100:.2g}%", va="center",
-            fontsize=6)
-g2.set_yticks(yy); g2.set_yticklabels([i[0] for i in ga_items], fontsize=6.5)
-g2.set_xscale("log"); g2.set_xlim(0.01, 200); g2.grid(axis="y", visible=False)
-g2.set_xticks([0.01, 0.1, 1, 10, 100]); g2.set_xticklabels(["0.01", "0.1", "1", "10", "100"], fontsize=6.5)
-g2.minorticks_off()
-g2.set_xlabel(r"change in $\sigma^*$ at $\lambda=2.8$ (%)", fontsize=7)
-fig.tight_layout(pad=0.3, w_pad=0.6)
+
+# ---------------------------------------------------------------- Graphical abstract (13 x 5 cm, text >= 8 pt)
+fig, g = plt.subplots(figsize=(13 / 2.54, 5 / 2.54))
+ga = [("fp64 vs fp32 arithmetic", abs(L["precision"]["w28"]["fp64_vs_fp32"]["sigmaStar"]), None),
+      ("time step halved", abs(c28["dt"]["sigmaStar"]), None),
+      ("interface 10% narrower", abs(c28["width"]["sigmaStar"]), None),
+      ("grid refinement", abs(gm["measured_0265_cal06_vs_cal"]), None),
+      ("anisotropy definition", abs(corr["definitionEffectCorrected"]),
+       abs(L["definitionEffect"]["0.0171_e171cal_vs_w28"]["sigmaStar"])),
+      ("width extrapolation", abs(fw["quadratic"]["interceptVsFitAt28"]), abs(fw["linear"]["interceptVsFitAt28"]))]
+yy = np.arange(len(ga))[::-1]
+lo = 0.01
+for y, (lab, v, v2) in zip(yy, ga):
+    if v2 is None:
+        g.barh(y, v * 100 - lo, left=lo, height=0.62, color=BLUE)
+        txt = f"{v * 100:.2g}%"
+    else:
+        g.barh(y, v * 100 - lo, left=lo, height=0.62, color=BLUE, alpha=0.35)
+        g.barh(y, (v2 - v) * 100, left=v * 100, height=0.62, color="white", edgecolor=BLUE, hatch="////", lw=0.8)
+        txt = f"{v * 100:.2g}–{v2 * 100:.2g}%"
+    g.text(1.02, y, txt, transform=g.get_yaxis_transform(), va="center", ha="left", fontsize=8.5, clip_on=False)
+g.axvline(sep, color=INK2, lw=1.0, ls=":")
+g.text(sep * 0.85, yy[0], "gap between\nKR96 references", ha="right", va="center", fontsize=7.5, color=INK2,
+       linespacing=0.95)
+g.set_yticks(yy); g.set_yticklabels([i[0] for i in ga], fontsize=8.5)
+g.set_xscale("log"); g.set_xlim(lo, 40); g.minorticks_off(); g.grid(axis="y", visible=False)
+g.set_xticks([0.01, 0.1, 1, 10]); g.set_xticklabels(["0.01", "0.1", "1", "10"], fontsize=8)
+g.set_xlabel(r"change in tip selection constant $\sigma^*$ (%)", fontsize=8.5)
+g.set_title("Single precision is not the limiting error", loc="left", fontsize=9, fontweight="bold")
+fig.tight_layout(pad=0.25)
 for ext in ("pdf", "png", "tiff"):
     fig.savefig(os.path.join(FIG, f"graphical_abstract.{ext}"), dpi=300, bbox_inches=None)
 plt.close(fig)

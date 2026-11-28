@@ -2539,6 +2539,22 @@
    "n": 7
   }
  },
+ "d0Deficit": {
+  "dx0.8": {
+   "min": 0.011980948487869014,
+   "max": 0.013229602235343196
+  },
+  "dx0.6": {
+   "min": 0.0071705041937000225,
+   "max": 0.0077022127498627135
+  },
+  "cal0171_dx08_R20": 0.012544264782892278
+ },
+ "metrologyBias": {
+  "rho": 0.004,
+  "sigmaStar": 0.008,
+  "source": "scripts/research/quant3d-width-ladder.md"
+ },
  "calibratedRows": {
   "0.0123": {
    "session": "q3d-s2",
