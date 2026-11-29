@@ -2,7 +2,7 @@ Frank Cai\
 Purdue University, West Lafayette, IN 47907, USA\
 frankyc11223@gmail.com
 
-[DATE]
+November 28, 2026
 
 The Editors\
 *Computational Materials Science*

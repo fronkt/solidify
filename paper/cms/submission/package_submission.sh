@@ -33,10 +33,14 @@ done
 cp ../figures/graphical_abstract.tiff Cai_TipSelection_CMS_GraphicalAbstract.tiff
 cp ../figures/graphical_abstract.pdf Cai_TipSelection_CMS_GraphicalAbstract.pdf
 python - <<'PY'
+import os
 import zipfile
 files = ["Cai_TipSelection_CMS_manuscript.docx", "Cai_TipSelection_CMS_CoverLetter.docx",
          "Cai_TipSelection_CMS_Highlights.docx", "Cai_TipSelection_CMS_GraphicalAbstract.tiff"] + \
         [f"figures/Fig{i}.pdf" for i in range(1, 7)]
+# Declaration of Interest from Elsevier's declaration tool (declarations.elsevier.com), uploaded as is (Word file)
+if os.path.exists("Cai_TipSelection_CMS_DeclarationOfInterest.docx"):
+    files.append("Cai_TipSelection_CMS_DeclarationOfInterest.docx")
 with zipfile.ZipFile("Cai_TipSelection_CMS_Submission.zip", "w", zipfile.ZIP_DEFLATED) as z:
     for f in files:
         z.write(f, f.split("/")[-1])
