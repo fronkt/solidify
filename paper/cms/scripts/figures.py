@@ -38,7 +38,8 @@ ONE, TWO = 3.5, 6.5  # single-column width and the manuscript text width (in); n
 
 def save(fig, name):
     for ext in ("pdf", "png"):
-        fig.savefig(os.path.join(FIG, f"{name}.{ext}"), bbox_inches="tight")
+        fig.savefig(os.path.join(FIG, f"{name}.{ext}"), bbox_inches="tight",
+                    metadata={"CreationDate": None} if ext == "pdf" else None)  # reproducible bytes
     plt.close(fig)
 
 
@@ -276,14 +277,21 @@ fig.tight_layout()
 save(fig, "fig6_error_budget")
 
 # ---------------------------------------------------------------- Graphical abstract (13 x 5 cm, text >= 8 pt)
-fig, g = plt.subplots(figsize=(13 / 2.54, 5 / 2.54))
-ga = [("fp64 vs fp32 arithmetic", abs(L["precision"]["w28"]["fp64_vs_fp32"]["sigmaStar"]), None),
-      ("time step halved", abs(c28["dt"]["sigmaStar"]), None),
-      ("interface 10% narrower", abs(c28["width"]["sigmaStar"]), None),
-      ("grid refinement (0.0265 pair)", abs(gm["measured_0265_cal06_vs_cal"]), None),
+# Left: the dendrite tip of the lambda = 4 anchor run, rendered by scripts/render_dendrite.py from a rerun that
+# reproduces the archived run's terminal tip exactly (illustration only). Right: what changes sigma*.
+fig = plt.figure(figsize=(13 / 2.54, 5 / 2.54))
+gi = fig.add_axes([0.0, 0.02, 0.27, 0.84])
+render = plt.imread(os.path.join(FIG, "dendrite_tip_render.png"))
+gi.imshow(render); gi.set_axis_off()
+gi.set_title("3D tip, fp32 WebGPU", fontsize=8, pad=2)
+g = fig.add_axes([0.52, 0.2, 0.34, 0.66])
+ga = [("fp64 vs fp32", abs(L["precision"]["w28"]["fp64_vs_fp32"]["sigmaStar"]), None),
+      ("time step /2", abs(c28["dt"]["sigmaStar"]), None),
+      ("interface −10%", abs(c28["width"]["sigmaStar"]), None),
+      ("grid refinement", abs(gm["measured_0265_cal06_vs_cal"]), None),
       ("anisotropy definition", abs(corr["definitionEffectCorrected"]),
        abs(L["definitionEffect"]["0.0171_e171cal_vs_w28"]["sigmaStar"])),
-      ("width extrapolation (range)", abs(fw["quadratic"]["interceptVsFitAt28"]), abs(fw["linear"]["interceptVsFitAt28"]))]
+      ("width extrapolation", abs(fw["quadratic"]["interceptVsFitAt28"]), abs(fw["linear"]["interceptVsFitAt28"]))]
 yy = np.arange(len(ga))[::-1]
 lo = 0.01
 for y, (lab, v, v2) in zip(yy, ga):
@@ -294,17 +302,16 @@ for y, (lab, v, v2) in zip(yy, ga):
         g.barh(y, v * 100 - lo, left=lo, height=0.62, color=BLUE, alpha=0.35)
         g.barh(y, (v2 - v) * 100, left=v * 100, height=0.62, color="white", edgecolor=BLUE, hatch="////", lw=0.8)
         txt = f"{v * 100:.2g}–{v2 * 100:.2g}%"
-    g.text(1.02, y, txt, transform=g.get_yaxis_transform(), va="center", ha="left", fontsize=8.5, clip_on=False)
+    g.text(1.03, y, txt, transform=g.get_yaxis_transform(), va="center", ha="left", fontsize=8, clip_on=False)
 g.axvline(sep, color=INK2, lw=1.0, ls=":")
-g.text(sep * 0.85, yy[0], "gap between\nKR96 references", ha="right", va="center", fontsize=8, color=INK,
-       linespacing=0.95)
-g.set_yticks(yy); g.set_yticklabels([i[0] for i in ga], fontsize=8.5)
+g.text(sep * 0.85, yy[1], "KR96 PF–solv. gap", ha="right", va="center", fontsize=8, color=INK2)
+g.set_yticks(yy); g.set_yticklabels([i[0] for i in ga], fontsize=8)
 g.set_xscale("log"); g.set_xlim(lo, 40); g.minorticks_off(); g.grid(axis="y", visible=False)
 g.set_xticks([0.01, 0.1, 1, 10]); g.set_xticklabels(["0.01", "0.1", "1", "10"], fontsize=8)
-g.set_xlabel(r"change in tip selection constant $\sigma^*$ (%)", fontsize=8.5)
-g.set_title("Single precision is not the limiting error", loc="left", fontsize=9, fontweight="bold")
-fig.tight_layout(pad=0.25)
+g.set_xlabel(r"change in $\sigma^*$ (%)", fontsize=8, labelpad=1)
+g.set_title("Single precision is not the limiting error", loc="right", fontsize=9, fontweight="bold", pad=4)
 for ext in ("pdf", "png", "tiff"):
-    fig.savefig(os.path.join(FIG, f"graphical_abstract.{ext}"), dpi=300, bbox_inches=None)
+    fig.savefig(os.path.join(FIG, f"graphical_abstract.{ext}"), dpi=300, bbox_inches=None,
+                metadata={"CreationDate": None} if ext == "pdf" else None)
 plt.close(fig)
 print("figures written to", os.path.relpath(FIG, ROOT))

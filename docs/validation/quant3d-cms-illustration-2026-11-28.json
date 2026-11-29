@@ -1,0 +1,127 @@
+{
+  "purpose": "illustration only (graphical abstract); not a protocol run",
+  "arm": {
+    "name": "w40-anchor",
+    "lambda": 4,
+    "epsilon4": 0.0171,
+    "undercooling": 0.45,
+    "radius": 8,
+    "dims": [
+      270,
+      270,
+      612
+    ],
+    "dx": 0.8,
+    "dt": 0.0180006338,
+    "D": 2.5068,
+    "d0": 0.220975,
+    "physicalTimeScale": 1,
+    "maximumTimeTau0": 1949.1356423198636,
+    "samplePeriodTau0": 32.370331090315965,
+    "latticeKinetics": true
+  },
+  "started": "2026-11-28T23:08:45.918Z",
+  "source": "9b6267c6d8efc2180634248a0a4d18483be1037d",
+  "sourceHashes": {
+    "src/sim3d.ts": "6351143948ebebd018733ca124e5b3e5d478de2e7599e39e2e8131ec196170ba",
+    "src/shaders3d.ts": "f4f1fac066c0b59043f23f550433a8210e5e24cf3f79198b4cab3cf90919f0f4",
+    "src/shaders3d-quant.ts": "65c5eed498314967e9e151025598f8cf77963a89fc7204d243a0c58a86cd66b8",
+    "scripts/fixtures/quant3d-tip-driver.mjs": "26aa4a9b0532032faba5386c42071a0d8b0528793b838378b57e32afef122f11",
+    "scripts/fixtures/rect3d-specialize.mjs": "624959d81b8e317ef65325829704c60e0924aee430105bcc1febd6f981e9ab35",
+    "scripts/research/quant3d-illustration-driver.mjs": "629b467b49d559cef0bff084f169804a0f7da639b70b1b7c24e8106d0d2ed18c"
+  },
+  "adapter": {
+    "vendor": "intel",
+    "architecture": "xe-2lpg",
+    "description": ""
+  },
+  "setup": {
+    "params": {
+      "dx": 0.8,
+      "dt": 0.0180006338,
+      "epsBar": 1,
+      "delta": 0.0171,
+      "deltaZ": 0,
+      "aniMode3": 1,
+      "tau": 1,
+      "alpha": 0.9,
+      "gamma": 10,
+      "latent": 1,
+      "noiseAmp": 0,
+      "tFar": 0.55,
+      "coolRate": 0,
+      "heatIn": 0,
+      "meltGlow": 1,
+      "pPore": 0,
+      "scen": 0,
+      "gradG": 0.08,
+      "pullV": 1.5,
+      "weldX": 0,
+      "weldY": 0,
+      "weldPow": 700,
+      "weldSig": 4,
+      "alloyOn": 0,
+      "c0": 0.3,
+      "mLiq": 0.45,
+      "kPart": 0.2,
+      "dSol": 2.5068,
+      "twinProb": 0,
+      "facet": 0,
+      "holdT": 0,
+      "holdRate": 0,
+      "moldT": 0.06,
+      "nyCrit": 8,
+      "envRate": 0,
+      "solver": 1,
+      "lambda": 4,
+      "dTherm": 2.5068,
+      "atCoef": 0,
+      "frozenT": 0
+    },
+    "bytesPerVoxel": 61,
+    "shaderHashes": [
+      "2c1222a01758307c344fcd40a445776897cc393b36f773a9254ada2dd8bb7feb",
+      "34240fa08e5f6a6bd71cbcbd78bd2fbc4f21bc5d686c704842fa076532782db8",
+      "429bd1c544fee303e2239c2bbf55f64e91615127bed22ac661e7631b28177c68"
+    ]
+  },
+  "wallMinutes": 84.8581,
+  "terminal": {
+    "steps": 108282,
+    "time": 1949.1446291311502,
+    "tip": 274.00025420945815,
+    "tipError": 0.002477760191595735,
+    "rho": 12.625280835535937,
+    "rhoError": 0.2577192301267015,
+    "rhoX": 12.62527392530821,
+    "rhoY": 12.625287745771224,
+    "interpolation": {
+      "coordinate": "atanh(1-2psi)",
+      "degree": 5,
+      "controlDegree": 3,
+      "rhoDifference": 0.03407785364608351,
+      "tipDifference": 0.000018814463544458704
+    },
+    "rawPhaseSensitivity": {
+      "degree": 5,
+      "rho": 12.410465559793685,
+      "tip": 273.99969868591984,
+      "rhoRelativeDifference": 0.017014692864305903,
+      "tipDifference": 0.0005555235383098989
+    }
+  },
+  "field": {
+    "file": "psi_u8.bin",
+    "layout": "x fastest, then y, then z (C order [z][y][x])",
+    "dims": [
+      270,
+      270,
+      612
+    ],
+    "dx": 0.8,
+    "quantity": "stored phase psi = (1 + phi)/2, rounded to round(255 psi)",
+    "sha256": "abd946fd8911f6d0877490c02fc09ebfbe61410605983b460686010c1f76ac7c"
+  },
+  "deviceErrors": [],
+  "finished": "2026-11-29T00:33:46.703Z"
+}
