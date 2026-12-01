@@ -6,3 +6,8 @@ submission/*.tiff
 submission/*.zip
 submission/figures/
 submission/author-saved/
+jcg/*.docx
+jcg/*.pdf
+jcg/*.tiff
+jcg/*.zip
+jcg/figures/

@@ -1,0 +1,1 @@
+phase-field method; dendritic solidification; tip selection; GPU computing; WebGPU; single precision
