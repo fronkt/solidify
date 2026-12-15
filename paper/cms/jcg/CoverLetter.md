@@ -2,7 +2,7 @@ Frank Cai\
 Purdue University, West Lafayette, IN 47907, USA\
 frankyc11223@gmail.com
 
-December 1, 2026
+December 15, 2026
 
 The Editors\
 *Journal of Crystal Growth*
